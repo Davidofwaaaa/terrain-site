@@ -1,0 +1,50 @@
+export const DEFAULT_MODULATORS = {
+  // Distortion
+  glitchEnabled: false,
+  glitchAmount: 0.25,
+  warpEnabled: false,
+  warpAmount: 0.35,
+  warpScale: 8,
+  rippleEnabled: false,
+  rippleAmount: 0.3,
+  rippleScale: 6,
+  swirlEnabled: false,
+  swirlAmount: 0.4,
+  pixelateEnabled: false,
+  pixelateAmount: 0.35,
+
+  // Noise & texture
+  flowEnabled: true,
+  flowScale: 12,
+  flowDensity: 0.65,
+  grainEnabled: false,
+  grainAmount: 0.45,
+  cellularEnabled: false,
+  cellularScale: 10,
+  cellularStrength: 0.55,
+  turbulenceEnabled: false,
+  turbulenceAmount: 0.4,
+  turbulenceScale: 6,
+  speckleEnabled: false,
+  speckleAmount: 0.5,
+  speckleScale: 1.2,
+  ditherEnabled: true,
+  ditherStrength: 0.55,
+  edgeEnabled: true,
+  edgeAmount: 0.35,
+
+  // Mask
+  erodeEnabled: false,
+  erodeAmount: 0.35,
+  dilateEnabled: false,
+  dilateAmount: 0.35,
+  featherEnabled: false,
+  featherAmount: 0.4,
+  thresholdEnabled: false,
+  thresholdAmount: 0.5,
+
+  // Color
+  inkColor: [0, 0, 0],
+  paperColor: [1, 1, 1],
+  invertEnabled: false,
+};

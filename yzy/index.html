@@ -1,0 +1,5483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Y GRID</title>
+  <script>
+  (function () {
+    var theme = "light";
+    try {
+      if (localStorage.getItem("y-grid-theme") === "dark") theme = "dark";
+    } catch (err) {}
+    document.documentElement.setAttribute("data-theme", theme);
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute("content", theme);
+    try {
+      if (sessionStorage.getItem("y-grid-open") === "1") {
+        document.documentElement.setAttribute("data-open", "1");
+      }
+    } catch (err) {}
+  })();
+  </script>
+  <style>
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --paper: #ffffff;
+  --ink: #000000;
+  --quiet: #e6e6e6;
+  --red: #c43b3b;
+  --fill: #e4e4e4;
+  --edge: #000000;
+  --tick: #333333;
+  --axis: #5c5c5c;
+  --arc: #8a8a8a;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: #000000;
+  --ink: #ffffff;
+  --quiet: #2a2a2a;
+  --red: #c43b3b;
+  --fill: #1c1c1c;
+  --edge: #ffffff;
+  --tick: #d4d4d4;
+  --axis: #8a8a8a;
+  --arc: #6e6e6e;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+button,
+input,
+label,
+th {
+  font: inherit;
+  letter-spacing: 0;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+main.sheet {
+  width: 100%;
+  height: 100vh;
+  margin: 0;
+  padding: 8px 12px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.mast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--ink);
+  padding: 5px 0 6px;
+  margin-bottom: 10px;
+}
+
+.logo {
+  display: block;
+  width: 156px;
+  height: 5.2px;
+  justify-self: start;
+  color: var(--ink);
+  shape-rendering: geometricPrecision;
+}
+
+.logo path {
+  fill: currentColor;
+}
+
+.mast-side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  justify-self: end;
+}
+
+h1 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  justify-self: center;
+  text-align: center;
+}
+
+.mast-note {
+  margin: 0;
+  letter-spacing: 0;
+}
+
+.theme {
+  display: flex;
+}
+
+.theme button {
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 3px 8px;
+  margin-left: -1px;
+}
+
+.theme button:first-child {
+  margin-left: 0;
+}
+
+.theme button[aria-pressed="true"] {
+  background: var(--quiet);
+}
+
+.modes {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0 0 12px;
+  width: 100%;
+}
+
+.modes button {
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 3px 6px;
+  margin-top: -1px;
+  width: 100%;
+  text-align: left;
+  letter-spacing: 0;
+}
+
+.modes button:first-child {
+  margin-top: 0;
+}
+
+.modes button[aria-pressed="true"] {
+  background: var(--quiet);
+}
+
+.note,
+.readout {
+  margin: 6px 0 0;
+}
+
+.readout {
+  letter-spacing: 0;
+}
+
+.columns {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: stretch;
+}
+
+.columns.sheet-open {
+  grid-template-columns: 196px minmax(0, 1fr) 196px;
+}
+
+.panel {
+  min-height: 0;
+  overflow: auto;
+  padding-right: 0;
+  padding-bottom: 12px;
+}
+
+h2 {
+  margin: 12px 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+h2.section {
+  margin-top: 14px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.field-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.field-row span {
+  letter-spacing: 0;
+}
+
+.row-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.param-fold {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--quiet);
+}
+
+.param-fold summary {
+  cursor: pointer;
+  list-style: none;
+  margin: 0 0 8px;
+  font-size: 11px;
+}
+
+.param-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.param-fold summary::before {
+  content: "+";
+  display: inline-block;
+  width: 1.2em;
+}
+
+.param-fold[open] summary::before {
+  content: "–";
+}
+
+.side-fold {
+  margin: 0 0 22px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--quiet);
+}
+
+.side-fold summary {
+  cursor: pointer;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 2px 0 8px;
+  font-size: 11px;
+}
+
+.side-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.side-fold summary::before {
+  content: "+";
+  display: inline-block;
+  width: 1.2em;
+}
+
+.side-fold[open] summary::before {
+  content: "–";
+}
+
+.side-fold:not([open]) {
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+}
+
+.side-fold:not([open]) summary {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.side-fold:not([open]) > :not(summary) {
+  display: none !important;
+}
+
+.lock {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  flex: 0 0 auto;
+}
+
+.lock-shackle,
+.lock-body {
+  position: absolute;
+  left: 3px;
+  border: 1px solid var(--ink);
+}
+
+.lock-shackle {
+  top: 1px;
+  width: 8px;
+  height: 5px;
+  border-bottom: 0;
+}
+
+.lock[aria-pressed="false"] .lock-shackle {
+  left: 5px;
+}
+
+.lock-body {
+  top: 6px;
+  width: 8px;
+  height: 6px;
+  background: var(--paper);
+}
+
+.lock[aria-pressed="true"] .lock-body {
+  background: var(--ink);
+}
+
+.param.is-locked input[type="number"],
+.param.is-locked input[type="range"],
+.param.is-off input[type="number"],
+.param.is-off input[type="range"] {
+  opacity: 0.35;
+}
+
+.iter-row.is-locked,
+.interp-line.is-locked {
+  opacity: 0.35;
+}
+
+.iter-row.is-locked input,
+.interp-line.is-locked input {
+  pointer-events: none;
+}
+
+.fields input[type="number"],
+.pager input[type="number"] {
+  width: 52px;
+  text-align: right;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 1px 4px;
+  appearance: textfield;
+}
+
+.fields input[type="number"]::-webkit-outer-spin-button,
+.fields input[type="number"]::-webkit-inner-spin-button,
+.pager input[type="number"]::-webkit-outer-spin-button,
+.pager input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.fields input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  margin: 1px 0 2px;
+  background: transparent;
+  accent-color: var(--ink);
+}
+
+.fields input[type="range"]::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--ink);
+}
+
+.fields input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 7px;
+  height: 11px;
+  margin-top: -5px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+
+.fields input[type="range"]::-moz-range-track {
+  height: 1px;
+  background: var(--ink);
+  border: none;
+}
+
+.fields input[type="range"]::-moz-range-thumb {
+  width: 7px;
+  height: 11px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+
+.guides {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.guides th,
+.guides td {
+  font-weight: 400;
+  text-align: left;
+  padding: 2px 0;
+  vertical-align: middle;
+  letter-spacing: 0;
+}
+
+.guides td:nth-child(2),
+.guides td:last-child {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.guides td:nth-child(2) {
+  padding-right: 6px;
+}
+
+.chip {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--ink);
+  vertical-align: middle;
+}
+
+.chip-edge {
+  background: var(--edge);
+}
+
+.chip-axis {
+  background: var(--axis);
+}
+
+.chip-tick {
+  background: var(--tick);
+}
+
+.chip-joint {
+  background: var(--red);
+}
+
+.chip-arc {
+  background: var(--arc);
+}
+
+.guides input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 8px;
+  height: 8px;
+  margin: 0;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.guides input[type="checkbox"]:checked {
+  background: var(--ink);
+}
+
+.guides input[type="checkbox"]:indeterminate {
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 5px 1px no-repeat,
+    var(--paper);
+}
+
+.iters {
+  margin-top: 4px;
+}
+
+.iter-row {
+  margin-top: 8px;
+}
+
+.iter-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.iter-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0;
+}
+
+.iter-role {
+  margin-left: auto;
+  letter-spacing: 0;
+}
+
+.iter-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 4px;
+  align-items: end;
+  margin-top: 4px;
+}
+
+.iter-range label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  letter-spacing: 0;
+}
+
+.fields .iter-range input[type="number"] {
+  width: 100%;
+  min-width: 0;
+}
+
+#size-range {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.iter-count {
+  min-width: 3ch;
+  padding-bottom: 3px;
+  text-align: right;
+  letter-spacing: 0;
+}
+
+.iters input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 9px;
+  height: 9px;
+  margin: 0;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  display: inline-block;
+  vertical-align: middle;
+  flex: 0 0 auto;
+}
+
+.iters input[type="checkbox"]:checked,
+#interp-held input[type="checkbox"]:checked {
+  background: var(--ink);
+}
+
+#interp-held input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 9px;
+  height: 9px;
+  margin: 0;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  display: inline-block;
+  vertical-align: middle;
+  flex: 0 0 auto;
+}
+
+.interp-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.interp-step {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  letter-spacing: 0;
+}
+
+.fields .interp-step input[type="number"] {
+  width: 52px;
+}
+
+.held-row {
+  margin-top: 8px;
+}
+
+.held-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.held-head button {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 0 4px;
+  letter-spacing: 0;
+}
+
+.held-spec {
+  white-space: pre-line;
+  margin: 2px 0 0;
+}
+
+.held-params {
+  margin: 4px 0 10px;
+  padding-left: 8px;
+}
+
+.held-params .interp-line {
+  margin-top: 4px;
+}
+
+.held-params .interp-step input[type="number"] {
+  width: 40px;
+}
+
+#view-interpolate,
+#interp-between,
+#export-interpolate,
+#export-between-svg,
+#export-between-eps,
+#export-between-pdf {
+  display: block;
+  width: 100%;
+  text-align: left;
+  letter-spacing: 0;
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+
+#view-interpolate {
+  padding: 3px 6px;
+}
+
+#view-interpolate[aria-pressed="true"],
+#interp-between[aria-pressed="true"] {
+  background: var(--quiet);
+}
+
+#export-interpolate {
+  margin-top: 10px;
+  padding: 4px 8px;
+}
+
+#shape,
+#poster,
+#export-svg,
+#export-pdf,
+#export-all,
+#export-poster-svg,
+#export-poster-eps,
+#open-picked,
+#export-picked-svg,
+#export-picked-pdf,
+#clear-picked {
+  display: block;
+  margin-top: -1px;
+  padding: 4px 8px;
+  width: 100%;
+  text-align: left;
+  letter-spacing: 0;
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+
+#shape {
+  margin-top: 10px;
+}
+
+#shape[aria-pressed="true"] {
+  background: var(--quiet);
+  color: var(--ink);
+}
+
+#export-svg {
+  margin-top: 14px;
+}
+
+#save-preset {
+  margin-top: 4px;
+}
+
+.preset-save {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 14px;
+  letter-spacing: 0;
+}
+
+#preset-name-input,
+.preset .preset-name {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--ink);
+  background: transparent;
+  font-size: 9px;
+  padding: 2px 4px;
+}
+
+#preset-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.preset {
+  position: relative;
+}
+
+.preset .preset-load {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 92px;
+  padding: 4px 4px 3px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  text-align: left;
+}
+
+.preset .preset-load svg {
+  display: block;
+  width: 100%;
+  height: 72px;
+}
+
+.preset .preset-pct {
+  display: block;
+  margin-top: 1px;
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+.preset .preset-drop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 16px;
+}
+
+#poster {
+  margin-top: 10px;
+}
+
+#poster[aria-pressed="true"] {
+  background: var(--quiet);
+}
+
+#poster-exports {
+  margin-top: 8px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#page-pager {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-readout {
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.pager button {
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 3px 8px;
+  letter-spacing: 0;
+}
+
+.pager button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pager button[aria-pressed="true"] {
+  background: var(--quiet);
+}
+
+.pager label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.field {
+  min-height: 0;
+  height: 100%;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  overflow: hidden;
+  display: flex;
+}
+
+.field.sheet {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  align-self: stretch;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+#stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+}
+
+#stage [data-shape],
+#stage [data-page-next] {
+  cursor: pointer;
+}
+
+.field.sheet #stage {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.field.poster {
+  background: var(--quiet);
+  align-items: center;
+  justify-content: center;
+}
+
+.field.sheet.poster #stage {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 100 / 70;
+  background: var(--paper);
+}
+
+@media (max-width: 900px) {
+  main.sheet {
+    height: auto;
+    min-height: 100vh;
+    padding: 8px 12px 28px;
+  }
+
+  .mast {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "logo theme"
+      "title title";
+    row-gap: 6px;
+  }
+
+  .logo {
+    grid-area: logo;
+  }
+
+  h1 {
+    grid-area: title;
+    justify-self: center;
+  }
+
+  .mast-side {
+    grid-area: theme;
+  }
+
+  .columns,
+  .columns.sheet-open {
+    grid-template-columns: 1fr;
+    row-gap: 18px;
+  }
+
+  .panel {
+    overflow: visible;
+  }
+
+  .field,
+  .field.sheet {
+    height: auto;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+
+  .field.sheet {
+    aspect-ratio: 420 / 297;
+  }
+}
+
+html:not([data-open]) main.sheet {
+  display: none;
+}
+
+html[data-open] #gate {
+  display: none;
+}
+
+#gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--paper);
+}
+
+#gate-form {
+  width: 196px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gate-mark {
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+}
+
+#gate-key {
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 3px 6px;
+  font: inherit;
+}
+
+#gate-form button {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 3px 6px;
+  text-align: left;
+}
+
+#gate-note {
+  min-height: 1.35em;
+  margin: 0;
+}
+</style>
+</head>
+<body>
+  <div id="gate">
+    <form id="gate-form" autocomplete="off">
+      <p class="gate-mark">Y GRID</p>
+      <label for="gate-key">PASSWORD</label>
+      <input id="gate-key" type="password" autocomplete="current-password" spellcheck="false" autofocus>
+      <button type="submit">ENTER</button>
+      <p id="gate-note" role="status"></p>
+    </form>
+  </div>
+  <script>
+  (function () {
+    var HASH = "d83311e42a584c230a571e0cee22adc65a41f9b93c4b67d79f60d9fd3d017691";
+    var form = document.getElementById("gate-form");
+    var input = document.getElementById("gate-key");
+    var note = document.getElementById("gate-note");
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      crypto.subtle.digest("SHA-256", new TextEncoder().encode(input.value)).then(function (buf) {
+        var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ("0" + b.toString(16)).slice(-2);
+        }).join("");
+        if (hex !== HASH) {
+          note.textContent = "INCORRECT";
+          input.value = "";
+          input.focus();
+          return;
+        }
+        try { sessionStorage.setItem("y-grid-open", "1"); } catch (err) {}
+        document.documentElement.setAttribute("data-open", "1");
+      });
+    });
+  })();
+  </script>
+  <main class="sheet">
+    <header class="mast">
+      <svg class="logo" width="156" height="5.2" viewBox="0 0 120 4" role="img" aria-label="Terrain">
+        <path d="M0 0.000293255L1.6804e-07 3.84436L16.434 3.84436L16.434 0.000292536L0 0.000293255Z"/>
+        <path d="M18.6514 4.91142e-05L18.6514 3.84412L33.6372 3.84412L33.6372 4.84592e-05L18.6514 4.91142e-05Z"/>
+        <path d="M47.5608 4.86426e-05L36.7715 4.91142e-05L36.7715 3.84412L53.1227 3.84412C52.3814 1.6115 50.3814 4.85193e-05 47.5608 4.86426e-05Z"/>
+        <path d="M67.3977 4.86426e-05L56.6084 4.91142e-05L56.6084 3.84412L72.9597 3.84412C72.2217 1.6115 70.2183 4.85193e-05 67.3977 4.86426e-05Z"/>
+        <path d="M86.438 4.8856e-05L81.914 4.90538e-05L80.5313 3.84412L87.8 3.84412L86.438 4.8856e-05Z"/>
+        <path d="M95.252 4.91142e-05L95.252 3.84412L99.6553 3.84412L99.6553 4.89218e-05L95.252 4.91142e-05Z"/>
+        <path d="M107.463 4.89231e-05L103.091 4.91142e-05L103.091 3.84412L109.725 3.84412L107.463 4.89231e-05Z"/>
+        <path d="M115.89 4.91142e-05L115.89 3.84412L120 3.84412L120 4.89346e-05L115.89 4.91142e-05Z"/>
+      </svg>
+      <h1>Y GRID</h1>
+      <div class="mast-side">
+        <p class="mast-note" id="mast-note">CONSTRUCTION</p>
+        <div class="theme" role="group" aria-label="Color mode">
+          <button type="button" id="theme-light" aria-pressed="true">LIGHT</button>
+          <button type="button" id="theme-dark" aria-pressed="false">DARK</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="columns" id="columns">
+      <section class="panel" aria-label="Controls">
+        <div class="modes" role="group" aria-label="View">
+          <button type="button" id="view-grid" aria-pressed="true">GRID</button>
+          <button type="button" id="view-sheet" aria-pressed="false">SHEET</button>
+        </div>
+
+        <h2>PARAMETERS</h2>
+        <div class="fields param-group">
+          <div class="param" data-param="length">
+            <div class="field-row">
+              <label for="length">ARM LENGTH</label>
+              <span class="row-end">
+                <button type="button" class="lock" data-lock="length" aria-pressed="false" aria-label="Lock arm length"><span class="lock-shackle" aria-hidden="true"></span><span class="lock-body" aria-hidden="true"></span></button>
+                <input id="length" type="number" min="80" max="900" step="1" value="440" autocomplete="off">
+              </span>
+            </div>
+            <input id="length-range" type="range" min="80" max="900" step="1" value="440" aria-label="Arm length">
+          </div>
+
+          <div class="param" data-param="cutoff">
+            <div class="field-row">
+              <label for="cutoff">ARM CUTOFF</label>
+              <span class="row-end">
+                <button type="button" class="lock" data-lock="cutoff" aria-pressed="false" aria-label="Lock arm cutoff"><span class="lock-shackle" aria-hidden="true"></span><span class="lock-body" aria-hidden="true"></span></button>
+                <input id="cutoff" type="number" min="0" max="2000" step="1" value="0" autocomplete="off">
+              </span>
+            </div>
+            <input id="cutoff-range" type="range" min="0" max="400" step="1" value="0" aria-label="Arm cutoff">
+          </div>
+
+          <div class="param" data-param="offset">
+            <div class="field-row">
+              <label for="offset">OFFSET</label>
+              <span class="row-end">
+                <button type="button" class="lock" data-lock="offset" aria-pressed="false" aria-label="Lock offset"><span class="lock-shackle" aria-hidden="true"></span><span class="lock-body" aria-hidden="true"></span></button>
+                <input id="offset" type="number" min="0" max="2000" step="1" value="0" autocomplete="off">
+              </span>
+            </div>
+            <input id="offset-range" type="range" min="0" max="400" step="1" value="0" aria-label="Offset">
+          </div>
+
+          <div class="param" data-param="r1">
+            <div class="field-row">
+              <label for="r1">RADIUS 1</label>
+              <span class="row-end">
+                <button type="button" class="lock" data-lock="r1" aria-pressed="false" aria-label="Lock radius 1"><span class="lock-shackle" aria-hidden="true"></span><span class="lock-body" aria-hidden="true"></span></button>
+                <input id="r1" type="number" min="0" max="2000" step="0.1" value="34.5" autocomplete="off">
+              </span>
+            </div>
+            <input id="r1-range" type="range" min="0" max="400" step="0.1" value="34.5" aria-label="Inner circle">
+          </div>
+
+          <div class="param is-off" data-param="r2">
+            <div class="field-row">
+              <label for="r2">RADIUS 2</label>
+              <span class="row-end">
+                <input type="checkbox" id="r2-on" aria-label="Add radius 2">
+                <button type="button" class="lock" data-lock="r2" aria-pressed="false" aria-label="Lock radius 2"><span class="lock-shackle" aria-hidden="true"></span><span class="lock-body" aria-hidden="true"></span></button>
+                <input id="r2" type="number" min="0" max="2000" step="0.1" value="34.5" autocomplete="off" disabled>
+              </span>
+            </div>
+            <input id="r2-range" type="range" min="0" max="400" step="0.1" value="34.5" aria-label="Junction radii" disabled>
+          </div>
+
+          <div class="param is-off" data-param="r3">
+            <div class="field-row">
+              <label for="r3">RADIUS 3</label>
+              <span class="row-end">
+                <input type="checkbox" id="r3-on" aria-label="Add radius 3">
+                <button type="button" class="lock" data-lock="r3" aria-pressed="false" aria-label="Lock radius 3"><span class="lock-shackle" aria-hidden="true"></span><span class="lock-body" aria-hidden="true"></span></button>
+                <input id="r3" type="number" min="0" max="2000" step="0.1" value="34.5" autocomplete="off" disabled>
+              </span>
+            </div>
+            <input id="r3-range" type="range" min="0" max="400" step="0.1" value="34.5" aria-label="End radii" disabled>
+          </div>
+          <p class="readout" id="joint-readout">JOINT 0</p>
+        </div>
+        <details class="param-fold">
+          <summary>INDIVIDUAL PARAMETERS</summary>
+          <div class="fields">
+            <div class="param" data-param="arm">
+              <div class="field-row">
+                <label for="arm">ARM</label>
+                <span class="row-end">
+                  <button type="button" class="lock" data-lock="arm" aria-pressed="true" aria-label="Lock arm"><span class="lock-shackle" aria-hidden="true"></span><span class="lock-body" aria-hidden="true"></span></button>
+                  <input id="arm" type="number" min="14" max="70" step="0.1" value="30" autocomplete="off" disabled>
+                </span>
+              </div>
+              <input id="arm-range" type="range" min="14" max="70" step="0.1" value="30" aria-label="Arm angle" disabled>
+            </div>
+            <div class="param" data-param="stem">
+              <div class="field-row">
+                <label for="stem">STEM</label>
+                <span class="row-end">
+                  <button type="button" class="lock" data-lock="stem" aria-pressed="true" aria-label="Lock stem"><span class="lock-shackle" aria-hidden="true"></span><span class="lock-body" aria-hidden="true"></span></button>
+                  <input id="stem" type="number" min="80" max="900" step="1" value="440" autocomplete="off" disabled>
+                </span>
+              </div>
+              <input id="stem-range" type="range" min="80" max="900" step="1" value="440" aria-label="Stem length" disabled>
+            </div>
+          </div>
+        </details>
+
+        <h2 class="section">LAYERS</h2>
+        <table class="guides">
+          <tbody>
+            <tr>
+              <th scope="row">ALL</th>
+              <td></td>
+              <td><input type="checkbox" id="guides-all" checked aria-label="All guides"></td>
+            </tr>
+            <tr>
+              <th scope="row">AX-ARM</th>
+              <td><span class="chip chip-axis"></span></td>
+              <td><input type="checkbox" data-layer="axarm" checked aria-label="Arm axes"></td>
+            </tr>
+            <tr>
+              <th scope="row">AX-STEM</th>
+              <td><span class="chip chip-axis"></span></td>
+              <td><input type="checkbox" data-layer="axstem" checked aria-label="Stem axis"></td>
+            </tr>
+            <tr>
+              <th scope="row">TK-ARM</th>
+              <td><span class="chip chip-tick"></span></td>
+              <td><input type="checkbox" data-layer="tkarm" checked aria-label="Arm ticks"></td>
+            </tr>
+            <tr>
+              <th scope="row">TK-BASE</th>
+              <td><span class="chip chip-tick"></span></td>
+              <td><input type="checkbox" data-layer="tkbase" checked aria-label="Base tick"></td>
+            </tr>
+            <tr>
+              <th scope="row">GD</th>
+              <td><span class="chip chip-edge"></span></td>
+              <td><input type="checkbox" data-layer="gd" checked aria-label="Edge guides"></td>
+            </tr>
+            <tr>
+              <th scope="row">JN</th>
+              <td><span class="chip chip-joint"></span></td>
+              <td><input type="checkbox" data-layer="jn" checked aria-label="Joint circle"></td>
+            </tr>
+            <tr>
+              <th scope="row">RD</th>
+              <td><span class="chip chip-arc"></span></td>
+              <td><input type="checkbox" data-layer="rd" checked aria-label="Radius circles"></td>
+            </tr>
+          </tbody>
+        </table>
+        <button type="button" id="shape" aria-pressed="false">SHAPE ONLY</button>
+
+        <h2 class="section">PRESETS</h2>
+        <label class="preset-save" for="preset-name-input">NAME
+          <input id="preset-name-input" type="text" maxlength="32" autocomplete="off" spellcheck="false">
+        </label>
+        <button type="button" id="save-preset">SAVE PRESET</button>
+        <div id="preset-list"></div>
+
+        <div id="grid-exports">
+          <button type="button" id="export-svg">EXPORT SVG</button>
+          <button type="button" id="export-pdf">EXPORT PDF</button>
+        </div>
+      </section>
+
+      <section class="field" id="field" aria-label="Construction">
+        <svg id="stage" viewBox="0 0 1200 900" width="100%" height="100%" role="img" aria-label="Y construction"></svg>
+      </section>
+
+      <section class="panel panel-sheet" id="sheet-controls" hidden aria-label="Sheet">
+        <details class="side-fold" open>
+          <summary>SHEET</summary>
+        <p class="note" id="sheet-note">No parameter iterated. One cell of the current shape.</p>
+        <button type="button" id="poster" aria-pressed="false">100 × 70 CM</button>
+        <div id="poster-exports" hidden>
+          <button type="button" id="export-poster-svg">EXPORT SVG</button>
+          <button type="button" id="export-poster-eps">EXPORT EPS</button>
+        </div>
+        <p class="note" id="sheet-limit" hidden></p>
+        <input id="page" type="hidden" value="1">
+        <div class="fields iters" id="iters">
+          <div class="iter-row">
+            <div class="iter-head">
+              <label class="iter-name">
+                <input type="checkbox" id="iter-length" data-iter="length" aria-label="Iterate length">
+                <span>ARM LENGTH</span>
+              </label>
+              <span class="iter-role" id="iter-length-role"></span>
+            </div>
+            <div class="iter-range" id="iter-length-range" hidden>
+              <label for="length-start">START<input id="length-start" type="number" step="any" value="330" autocomplete="off"></label>
+              <label for="length-end">END<input id="length-end" type="number" step="any" value="550" autocomplete="off"></label>
+              <label for="length-step">STEP<input id="length-step" type="number" step="any" value="22" autocomplete="off"></label>
+              <span class="iter-count" id="length-count">11</span>
+            </div>
+          </div>
+          <div class="iter-row">
+            <div class="iter-head">
+              <label class="iter-name">
+                <input type="checkbox" id="iter-cutoff" data-iter="cutoff" aria-label="Iterate arm cutoff">
+                <span>ARM CUTOFF</span>
+              </label>
+              <span class="iter-role" id="iter-cutoff-role"></span>
+            </div>
+            <div class="iter-range" id="iter-cutoff-range" hidden>
+              <label for="cutoff-start">START<input id="cutoff-start" type="number" step="any" value="0" autocomplete="off"></label>
+              <label for="cutoff-end">END<input id="cutoff-end" type="number" step="any" value="120" autocomplete="off"></label>
+              <label for="cutoff-step">STEP<input id="cutoff-step" type="number" step="any" value="10" autocomplete="off"></label>
+              <span class="iter-count" id="cutoff-count">13</span>
+            </div>
+          </div>
+          <div class="iter-row">
+            <div class="iter-head">
+              <label class="iter-name">
+                <input type="checkbox" id="iter-offset" data-iter="offset" aria-label="Iterate offset">
+                <span>OFFSET</span>
+              </label>
+              <span class="iter-role" id="iter-offset-role"></span>
+            </div>
+            <div class="iter-range" id="iter-offset-range" hidden>
+              <label for="offset-start">START<input id="offset-start" type="number" step="any" value="0" autocomplete="off"></label>
+              <label for="offset-end">END<input id="offset-end" type="number" step="any" value="80" autocomplete="off"></label>
+              <label for="offset-step">STEP<input id="offset-step" type="number" step="any" value="8" autocomplete="off"></label>
+              <span class="iter-count" id="offset-count">11</span>
+            </div>
+          </div>
+          <div class="iter-row">
+            <div class="iter-head">
+              <label class="iter-name">
+                <input type="checkbox" id="iter-r1" data-iter="r1" aria-label="Iterate radius 1">
+                <span>RADIUS 1</span>
+              </label>
+              <span class="iter-role" id="iter-r1-role"></span>
+            </div>
+            <div class="iter-range" id="iter-r1-range" hidden>
+              <label for="r1-start">START<input id="r1-start" type="number" step="any" value="15" autocomplete="off"></label>
+              <label for="r1-end">END<input id="r1-end" type="number" step="any" value="55" autocomplete="off"></label>
+              <label for="r1-step">STEP<input id="r1-step" type="number" step="any" value="4" autocomplete="off"></label>
+              <span class="iter-count" id="r1-count">11</span>
+            </div>
+          </div>
+          <div class="iter-row">
+            <div class="iter-head">
+              <label class="iter-name">
+                <input type="checkbox" id="iter-r2" data-iter="r2" aria-label="Iterate radius 2">
+                <span>RADIUS 2</span>
+              </label>
+              <span class="iter-role" id="iter-r2-role"></span>
+            </div>
+            <div class="iter-range" id="iter-r2-range" hidden>
+              <label for="r2-start">START<input id="r2-start" type="number" step="any" value="0" autocomplete="off"></label>
+              <label for="r2-end">END<input id="r2-end" type="number" step="any" value="40" autocomplete="off"></label>
+              <label for="r2-step">STEP<input id="r2-step" type="number" step="any" value="4" autocomplete="off"></label>
+              <span class="iter-count" id="r2-count">11</span>
+            </div>
+          </div>
+          <div class="iter-row">
+            <div class="iter-head">
+              <label class="iter-name">
+                <input type="checkbox" id="iter-r3" data-iter="r3" aria-label="Iterate radius 3">
+                <span>RADIUS 3</span>
+              </label>
+              <span class="iter-role" id="iter-r3-role"></span>
+            </div>
+            <div class="iter-range" id="iter-r3-range" hidden>
+              <label for="r3-start">START<input id="r3-start" type="number" step="any" value="15" autocomplete="off"></label>
+              <label for="r3-end">END<input id="r3-end" type="number" step="any" value="55" autocomplete="off"></label>
+              <label for="r3-step">STEP<input id="r3-step" type="number" step="any" value="4" autocomplete="off"></label>
+              <span class="iter-count" id="r3-count">11</span>
+            </div>
+          </div>
+          <details class="param-fold">
+            <summary>INDIVIDUAL PARAMETERS</summary>
+            <div class="iter-row">
+              <div class="iter-head">
+                <label class="iter-name">
+                  <input type="checkbox" id="iter-arm" data-iter="arm" aria-label="Iterate arm">
+                  <span>ARM</span>
+                </label>
+                <span class="iter-role" id="iter-arm-role"></span>
+              </div>
+              <div class="iter-range" id="iter-arm-range" hidden>
+                <label for="arm-start">START<input id="arm-start" type="number" step="any" value="20" autocomplete="off"></label>
+                <label for="arm-end">END<input id="arm-end" type="number" step="any" value="40" autocomplete="off"></label>
+                <label for="arm-step">STEP<input id="arm-step" type="number" step="any" value="2" autocomplete="off"></label>
+                <span class="iter-count" id="arm-count">11</span>
+              </div>
+            </div>
+            <div class="iter-row">
+              <div class="iter-head">
+                <label class="iter-name">
+                  <input type="checkbox" id="iter-stem" data-iter="stem" aria-label="Iterate stem">
+                  <span>STEM</span>
+                </label>
+                <span class="iter-role" id="iter-stem-role"></span>
+              </div>
+              <div class="iter-range" id="iter-stem-range" hidden>
+                <label for="stem-start">START<input id="stem-start" type="number" step="any" value="330" autocomplete="off"></label>
+                <label for="stem-end">END<input id="stem-end" type="number" step="any" value="550" autocomplete="off"></label>
+                <label for="stem-step">STEP<input id="stem-step" type="number" step="any" value="22" autocomplete="off"></label>
+                <span class="iter-count" id="stem-count">11</span>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="pager" id="page-pager">
+          <button type="button" id="page-prev" aria-label="Previous page">PREV</button>
+          <span class="page-readout" id="page-readout">1 / 1</span>
+          <button type="button" id="page-next" aria-label="Next page">NEXT</button>
+        </div>
+
+        <h2 class="section">SINGLE OUT</h2>
+        <div class="pager">
+          <label for="jump">NO. <input id="jump" type="number" min="1" max="1000" step="1" value="1"></label>
+          <button type="button" id="jump-go">SHOW</button>
+        </div>
+        <p class="note" id="picked-meta">Click a cell. Shift-click adds another.</p>
+        <div id="size-study" class="fields iters" hidden>
+          <div class="iter-row">
+            <div class="iter-head">
+              <label class="iter-name">
+                <input type="checkbox" id="size-on" aria-label="Iterate size">
+                <span>SIZE</span>
+              </label>
+              <span class="iter-count" id="size-count">101</span>
+            </div>
+            <div class="iter-range" id="size-range" hidden>
+              <label for="size-start">START<input id="size-start" type="number" min="0" max="100" step="any" value="0" autocomplete="off"></label>
+              <label for="size-end">END<input id="size-end" type="number" min="0" max="100" step="any" value="100" autocomplete="off"></label>
+              <label for="size-step">STEP<input id="size-step" type="number" min="0.001" step="any" value="1" autocomplete="off"></label>
+              <label for="size-density">DENSITY<input id="size-density" type="number" min="2" max="40" step="1" value="12" autocomplete="off"></label>
+            </div>
+          </div>
+          <p class="note">0% to 100%. Density is how many shapes fit across the page.</p>
+        </div>
+        <button type="button" id="open-picked" hidden>OPEN IN GRID</button>
+        <button type="button" id="export-picked-svg" hidden>EXPORT SHAPE SVG</button>
+        <button type="button" id="export-picked-pdf" hidden>EXPORT SHAPE PDF</button>
+        <button type="button" id="clear-picked" hidden>CLEAR</button>
+        <div id="sheet-exports">
+          <button type="button" id="export-all" hidden>EXPORT ALL PDF</button>
+        </div>
+        </details>
+
+        <details class="side-fold" open>
+          <summary>INTERPOLATION</summary>
+          <button type="button" id="view-interpolate" aria-pressed="false">INTERPOLATE</button>
+          <button type="button" id="interp-between" aria-pressed="false">BETWEEN</button>
+          <div id="between-controls" hidden>
+            <div class="iter-range">
+              <label for="between-steps">STEPS<input id="between-steps" type="number" min="2" max="66" step="1" value="8" autocomplete="off"></label>
+              <span class="iter-count" id="between-count">8</span>
+            </div>
+            <p class="note" id="between-note">Select two shapes.</p>
+            <button type="button" id="export-between-svg">EXPORT SVG</button>
+            <button type="button" id="export-between-eps">EXPORT EPS</button>
+            <button type="button" id="export-between-pdf">EXPORT PDF</button>
+          </div>
+          <p class="note" id="interp-flow">No parameter included. Each shape held.</p>
+          <p class="note" id="interp-cap" hidden>3 shapes</p>
+          <h2 class="section">SHAPES</h2>
+          <div id="interp-held"></div>
+          <h2 class="section" id="interp-steps-label">STEPS</h2>
+          <div class="fields iters" id="interp-iters"></div>
+          <p class="note" id="interp-limit" hidden></p>
+          <button type="button" id="export-interpolate">EXPORT INTERPOLATE PDF</button>
+        </details>
+      </section>
+    </div>
+  </main>
+  <script>
+(function () {
+  "use strict";
+
+  var NS = "http://www.w3.org/2000/svg";
+  var THEMES = {
+    light: {
+      red: "#c43b3b", ink: "#000000", paper: "#ffffff",
+      fill: "#e4e4e4", edge: "#000000", tick: "#333333", axis: "#5c5c5c", arc: "#8a8a8a"
+    },
+    dark: {
+      red: "#c43b3b", ink: "#ffffff", paper: "#000000",
+      fill: "#1c1c1c", edge: "#ffffff", tick: "#d4d4d4", axis: "#8a8a8a", arc: "#6e6e6e"
+    }
+  };
+  var RED = THEMES.light.red;
+  var INK = THEMES.light.ink;
+  var PAPER = THEMES.light.paper;
+  var FILL = THEMES.light.fill;
+  var EDGE = THEMES.light.edge;
+  var TICKC = THEMES.light.tick;
+  var AXIS = THEMES.light.axis;
+  var ARC = THEMES.light.arc;
+
+  function useTheme(next, persist) {
+    var name = next === "dark" ? "dark" : "light";
+    var palette = THEMES[name];
+    RED = palette.red;
+    INK = palette.ink;
+    PAPER = palette.paper;
+    FILL = palette.fill;
+    EDGE = palette.edge;
+    TICKC = palette.tick;
+    AXIS = palette.axis;
+    ARC = palette.arc;
+    document.documentElement.setAttribute("data-theme", name);
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute("content", name);
+    if (persist) {
+      try { localStorage.setItem("y-grid-theme", name); } catch (err) {}
+    }
+    var lightBtn = document.getElementById("theme-light");
+    var darkBtn = document.getElementById("theme-dark");
+    if (lightBtn) lightBtn.setAttribute("aria-pressed", name === "light" ? "true" : "false");
+    if (darkBtn) darkBtn.setAttribute("aria-pressed", name === "dark" ? "true" : "false");
+  }
+
+  useTheme(document.documentElement.getAttribute("data-theme"), false);
+
+  var RAY_OUT = 1.16;
+  var TICK = 0.1;
+  var BASE = 0.26;
+
+  var MIN_CELL = 28;
+  var MM = 72 / 25.4;
+  var PAGE_W = 420 * MM;
+  var PAGE_H = 297 * MM;
+  var POSTER_W = 1000 * MM;
+  var POSTER_H = 700 * MM;
+  var MARGIN = 12.7 * MM;
+  var GUTTER = 8 * MM;
+  var HEADER_H = 12 * MM;
+  var BLOCK_TITLE_H = 6 * MM;
+  var SOLO_COLS = 6;
+  var SOLO_ROWS = 11;
+
+  var stage = document.getElementById("stage");
+  var field = document.getElementById("field");
+  var mode = "grid";
+  var shapeOnly = false;
+  var presetHold = null;
+  var posterOn = false;
+  var sizeOn = false;
+  var sizeAnchor = null;
+  var sizeAnchorN = 0;
+  var sizeSeen = null;
+  var inSizeMetrics = false;
+  var picked = [];
+  var active = 0;
+  var heldOn = {};
+  var showCap = false;
+  var interpolateOn = false;
+  var betweenOn = false;
+  var interpOrder = [];
+  var columnInterp = {};
+  var columnSteps = {};
+  var INTERP_N = 2;
+  var INTERP_GUTTER = 48;
+  var INTERP_GUTTER_WIDE = 32 * MM;
+  var lastGood = null;
+  var liveMetrics = null;
+
+  var PARAMS = [
+    { key: "arm", label: "ARM", lo: 14, hi: 68, digits: 1 },
+    { key: "length", label: "ARM LENGTH", lo: 80, hi: 900, digits: 0 },
+    { key: "cutoff", label: "ARM CUTOFF", lo: 0, hi: 2000, digits: 0 },
+    { key: "stem", label: "STEM", lo: 60, hi: 1600, digits: 0 },
+    { key: "offset", label: "OFFSET", lo: 0, hi: 2000, digits: 0 },
+    { key: "r1", label: "RADIUS 1", lo: 0, hi: 2000, digits: 1 },
+    { key: "r2", label: "RADIUS 2", lo: 0, hi: 2000, digits: 1 },
+    { key: "r3", label: "RADIUS 3", lo: 0, hi: 2000, digits: 1 }
+  ];
+  var axisOrder = [];
+  var locks = {};
+  PARAMS.forEach(function (item) {
+    locks[item.key] = item.key === "arm" || item.key === "stem";
+  });
+
+  var numFields = ["arm", "length", "cutoff", "stem", "offset", "r1", "r2", "r3", "page", "jump"];
+  var ranges = { arm: "arm-range", length: "length-range", cutoff: "cutoff-range", stem: "stem-range", offset: "offset-range", r1: "r1-range", r2: "r2-range", r3: "r3-range" };
+  var last = {
+    arm: 30,
+    spread: 4.5,
+    length: 440,
+    cutoff: 0,
+    stem: 440,
+    offset: 0,
+    r1: 34.5,
+    r2: 34.5,
+    r3: 34.5,
+    "arm-start": 20,
+    "arm-end": 40,
+    "arm-step": 2,
+    "spread-start": 2,
+    "spread-end": 7,
+    "spread-step": 0.5,
+    "length-start": 330,
+    "length-end": 550,
+    "length-step": 22,
+    "cutoff-start": 0,
+    "cutoff-end": 120,
+    "cutoff-step": 10,
+    "stem-start": 330,
+    "stem-end": 550,
+    "stem-step": 22,
+    "offset-start": 0,
+    "offset-end": 80,
+    "offset-step": 8,
+    "r1-start": 15,
+    "r1-end": 55,
+    "r1-step": 4,
+    "r2-start": 0,
+    "r2-end": 40,
+    "r2-step": 4,
+    "r3-start": 15,
+    "r3-end": 55,
+    "r3-step": 4,
+    page: 1,
+    jump: 1
+  };
+
+  var layers = {};
+  document.querySelectorAll("[data-layer]").forEach(function (box) {
+    layers[box.getAttribute("data-layer")] = box;
+    box.addEventListener("change", function () {
+      syncMaster();
+      draw();
+    });
+  });
+
+  document.getElementById("guides-all").addEventListener("change", function (event) {
+    Object.keys(layers).forEach(function (key) {
+      layers[key].checked = event.target.checked;
+    });
+    event.target.indeterminate = false;
+    draw();
+  });
+
+  function matchStem(length) {
+    var shown = format(length, 0);
+    var stem = document.getElementById("stem");
+    var slider = document.getElementById("stem-range");
+    if (stem) stem.value = shown;
+    if (slider) {
+      fitRange("stem-range", length);
+      slider.value = shown;
+    }
+    last.stem = parseFloat(shown);
+  }
+
+  numFields.forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function () {
+      presetHold = null;
+      if (locks[id]) {
+        var item = paramByKey(id);
+        document.getElementById(id).value = format(last[id], item ? item.digits : 0);
+        return;
+      }
+      var rangeId = ranges[id];
+      if (rangeId) document.getElementById(rangeId).value = document.getElementById(id).value;
+      if (id === "length") matchStem(readNum("length"));
+      draw();
+    });
+  });
+
+  Object.keys(ranges).forEach(function (id) {
+    document.getElementById(ranges[id]).addEventListener("input", function (event) {
+      presetHold = null;
+      if (locks[id]) {
+        event.target.value = String(last[id]);
+        return;
+      }
+      document.getElementById(id).value = event.target.value;
+      if (id === "length") matchStem(readNum("length"));
+      draw();
+    });
+  });
+
+  ["r2", "r3"].forEach(function (key) {
+    var box = document.getElementById(key + "-on");
+    if (!box) return;
+    box.addEventListener("change", function () {
+      presetHold = null;
+      syncRadiusToggle(key, true);
+      draw();
+    });
+    syncRadiusToggle(key, false);
+  });
+
+  function fitRange(id, value) {
+    var slider = document.getElementById(id);
+    if (!slider || !Number.isFinite(value)) return;
+    if (value > parseFloat(slider.max)) slider.max = String(Math.ceil(value));
+  }
+
+  discoverExtraParams();
+  bindSheetRanges();
+  buildInterpControls();
+  document.querySelectorAll("[data-iter]").forEach(function (box) {
+    box.checked = axisOrder.indexOf(box.getAttribute("data-iter")) !== -1;
+    box.addEventListener("change", onIterToggle);
+  });
+
+  document.getElementById("size-on").addEventListener("change", function () {
+    sizeOn = document.getElementById("size-on").checked;
+    sizeAnchor = null;
+    document.getElementById("size-range").hidden = !sizeOn;
+    draw();
+  });
+  ["size-start", "size-end", "size-step", "size-density"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function () { draw(); });
+  });
+  document.getElementById("poster").addEventListener("click", function () {
+    posterOn = !posterOn;
+    draw();
+  });
+  document.getElementById("export-poster-svg").addEventListener("click", exportPosterSvg);
+  document.getElementById("export-poster-eps").addEventListener("click", exportPosterEps);
+  document.getElementById("view-grid").addEventListener("click", function () { setMode("grid"); });
+  document.getElementById("view-sheet").addEventListener("click", function () { setMode("sheet"); });
+  document.getElementById("view-interpolate").addEventListener("click", function () {
+    interpolateOn = !interpolateOn;
+    applyChrome();
+    draw();
+  });
+  document.getElementById("interp-between").addEventListener("click", function () {
+    betweenOn = !betweenOn;
+    if (betweenOn && !interpolateOn) {
+      interpolateOn = true;
+      applyChrome();
+    }
+    draw();
+  });
+  document.getElementById("between-steps").addEventListener("input", function () { draw(); });
+  document.getElementById("export-between-svg").addEventListener("click", exportBetweenSvg);
+  document.getElementById("export-between-eps").addEventListener("click", exportBetweenEps);
+  document.getElementById("export-between-pdf").addEventListener("click", exportBetweenPdf);
+  document.getElementById("theme-light").addEventListener("click", function () {
+    useTheme("light", true);
+    draw();
+  });
+  document.getElementById("theme-dark").addEventListener("click", function () {
+    useTheme("dark", true);
+    draw();
+  });
+  document.getElementById("shape").addEventListener("click", function () {
+    shapeOnly = !shapeOnly;
+    document.getElementById("shape").setAttribute("aria-pressed", shapeOnly ? "true" : "false");
+    draw();
+  });
+  document.getElementById("page-prev").addEventListener("click", function () { stepPage(-1); });
+  document.getElementById("page-next").addEventListener("click", function () { stepPage(1); });
+  document.getElementById("jump-go").addEventListener("click", function () { singleOut(readNum("jump")); });
+  document.getElementById("open-picked").addEventListener("click", openPicked);
+  document.getElementById("clear-picked").addEventListener("click", function () {
+    picked = [];
+    heldOn = {};
+    showCap = false;
+    active = 0;
+    draw();
+  });
+  document.getElementById("export-svg").addEventListener("click", exportViewSvg);
+  document.getElementById("export-pdf").addEventListener("click", exportViewPdf);
+  document.getElementById("export-all").addEventListener("click", exportAllPdf);
+  document.getElementById("export-picked-svg").addEventListener("click", exportPickedSvg);
+  document.getElementById("export-picked-pdf").addEventListener("click", exportPickedPdf);
+  document.getElementById("save-preset").addEventListener("click", savePreset);
+  document.getElementById("preset-name-input").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      savePreset();
+    }
+  });
+  document.getElementById("preset-list").addEventListener("click", onPresetClick);
+  document.getElementById("preset-list").addEventListener("change", onPresetRename);
+  renderPresets();
+  document.getElementById("export-interpolate").addEventListener("click", exportInterpolatePdf);
+
+  var interpIters = document.getElementById("interp-iters");
+  if (interpIters) {
+    interpIters.addEventListener("change", function (event) {
+      if (event.target.getAttribute("data-interp")) onInterpToggle(event);
+    });
+    interpIters.addEventListener("input", function (event) {
+      if (event.target && event.target.type === "number") draw();
+    });
+  }
+  var interpHeld = document.getElementById("interp-held");
+  if (interpHeld) {
+    interpHeld.addEventListener("change", function (event) {
+      var colKey = event.target.getAttribute("data-col-key");
+      var colN = parseInt(event.target.getAttribute("data-col-shape"), 10);
+      if (colKey && colN) {
+        onColumnInterpToggle(colN, colKey, event.target.checked);
+        return;
+      }
+      var n = parseInt(event.target.getAttribute("data-held"), 10);
+      if (!n) return;
+      heldOn[n] = event.target.checked;
+      draw();
+    });
+    interpHeld.addEventListener("input", function (event) {
+      var stepKey = event.target.getAttribute("data-col-step");
+      if (!stepKey) return;
+      var parts = stepKey.split(":");
+      var n = parseInt(parts[0], 10);
+      var value = parseFloat(event.target.value);
+      if (!columnSteps[n]) columnSteps[n] = {};
+      if (value > 0) columnSteps[n][parts[1]] = value;
+      draw();
+    });
+    interpHeld.addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-remove]");
+      if (!btn) return;
+      var n = parseInt(btn.getAttribute("data-remove"), 10);
+      picked = picked.filter(function (item) { return item !== n; });
+      delete heldOn[n];
+      if (picked.length < 3) showCap = false;
+      if (active === n) active = picked.length ? picked[picked.length - 1] : 0;
+      draw();
+    });
+  }
+
+  stage.addEventListener("click", function (event) {
+    if (!sizeStudyOn()) sizeAnchor = null;
+    if (event.target.closest("[data-page-next]")) {
+      var pages = sheetPages();
+      var page = clamp(Math.round(readNum("page")), 1, pages);
+      document.getElementById("page").value = String(page >= pages ? 1 : page + 1);
+      last.page = page >= pages ? 1 : page + 1;
+      draw();
+      return;
+    }
+    var cell = event.target.closest("[data-shape]");
+    if (!cell) return;
+    var n = parseInt(cell.getAttribute("data-shape"), 10);
+    if (event.shiftKey) {
+      var at = picked.indexOf(n);
+      if (at === -1) {
+        if (picked.length >= 3) showCap = true;
+        else {
+          picked.push(n);
+          heldOn[n] = true;
+          active = n;
+          document.getElementById("jump").value = String(n);
+          last.jump = n;
+        }
+      } else {
+        picked.splice(at, 1);
+        delete heldOn[n];
+        if (picked.length < 3) showCap = false;
+        if (active === n) active = picked.length ? picked[picked.length - 1] : 0;
+      }
+    } else {
+      picked = [n];
+      heldOn = {};
+      heldOn[n] = true;
+      showCap = false;
+      active = n;
+      document.getElementById("jump").value = String(n);
+      last.jump = n;
+    }
+    draw();
+  });
+
+  initLocks();
+  draw();
+
+  function loadLocks() {
+    try {
+      var saved = JSON.parse(localStorage.getItem("y-grid-locks") || "null");
+      if (!saved || (saved._v !== 2 && saved._v !== 3)) return;
+      PARAMS.forEach(function (item) {
+        if (Object.prototype.hasOwnProperty.call(saved, item.key)) locks[item.key] = !!saved[item.key];
+      });
+      if (saved._v !== 3) locks.length = false;
+    } catch (err) {}
+  }
+
+  function persistLocks() {
+    try {
+      var data = { _v: 3 };
+      PARAMS.forEach(function (item) { data[item.key] = !!locks[item.key]; });
+      localStorage.setItem("y-grid-locks", JSON.stringify(data));
+    } catch (err) {}
+  }
+
+  function releaseAxis(key) {
+    axisOrder = axisOrder.filter(function (item) { return item !== key; });
+    var box = document.getElementById("iter-" + key);
+    if (box) box.checked = false;
+  }
+
+  function releaseInterp(key) {
+    if (typeof interpOrder !== "undefined" && interpOrder) {
+      interpOrder = interpOrder.filter(function (item) { return item !== key; });
+    }
+    if (typeof columnInterp !== "undefined" && columnInterp) {
+      Object.keys(columnInterp).forEach(function (n) {
+        columnInterp[n] = columnInterp[n].filter(function (item) { return item !== key; });
+      });
+    }
+    var box = document.getElementById("interp-" + key);
+    if (box) box.checked = false;
+  }
+
+  function enforceLocks() {
+    axisOrder = axisOrder.filter(function (key) { return !locks[key]; });
+    if (typeof interpOrder !== "undefined" && interpOrder) {
+      interpOrder = interpOrder.filter(function (key) { return !locks[key]; });
+    }
+    if (typeof columnInterp !== "undefined" && columnInterp) {
+      Object.keys(columnInterp).forEach(function (n) {
+        columnInterp[n] = columnInterp[n].filter(function (key) { return !locks[key]; });
+      });
+    }
+    PARAMS.forEach(function (item) {
+      if (!locks[item.key]) return;
+      var box = document.getElementById("iter-" + item.key);
+      if (box) box.checked = false;
+      var interp = document.getElementById("interp-" + item.key);
+      if (interp) interp.checked = false;
+    });
+  }
+
+  function applyLockChrome(key) {
+    var on = !!locks[key];
+    var btn = document.querySelector('[data-lock="' + key + '"]');
+    if (btn) btn.setAttribute("aria-pressed", on ? "true" : "false");
+    var param = document.querySelector('.param[data-param="' + key + '"]');
+    if (param) param.classList.toggle("is-locked", on);
+    var num = document.getElementById(key);
+    var range = document.getElementById(key + "-range");
+    if (num) num.disabled = on;
+    if (range) range.disabled = on;
+    var iterBox = document.getElementById("iter-" + key);
+    if (iterBox) {
+      var iter = iterBox.closest(".iter-row");
+      if (iter) iter.classList.toggle("is-locked", on);
+      iterBox.disabled = on;
+      if (on) iterBox.checked = false;
+    }
+    ["start", "end", "step"].forEach(function (part) {
+      var node = document.getElementById(key + "-" + part);
+      if (node) node.disabled = on;
+    });
+    var iterRange = document.getElementById("iter-" + key + "-range");
+    if (iterRange) iterRange.hidden = on || axisOrder.indexOf(key) === -1;
+    var interp = document.getElementById("interp-" + key);
+    if (interp) {
+      var line = interp.closest(".interp-line");
+      if (line) line.classList.toggle("is-locked", on);
+      interp.disabled = on;
+      if (on) interp.checked = false;
+    }
+    var step = document.getElementById("interp-" + key + "-step");
+    if (step) step.disabled = on;
+    if (key === "r2" || key === "r3") syncRadiusToggle(key, false);
+  }
+
+  function setLocked(key, on, silent) {
+    if (!paramByKey(key)) return;
+    locks[key] = !!on;
+    if (on) {
+      releaseAxis(key);
+      releaseInterp(key);
+    }
+    applyLockChrome(key);
+    persistLocks();
+    if (!silent) draw();
+  }
+
+  function initLocks() {
+    loadLocks();
+    document.querySelectorAll("[data-lock]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-lock");
+        setLocked(key, !locks[key]);
+      });
+    });
+    PARAMS.forEach(function (item) {
+      if (locks[item.key]) setLocked(item.key, true, true);
+      else applyLockChrome(item.key);
+    });
+  }
+
+  function setMode(next) {
+    mode = next === "sheet" ? "sheet" : "grid";
+    applyChrome();
+    draw();
+  }
+
+  function rightPanelOpen() {
+    return mode === "sheet" || interpolateOn;
+  }
+
+  function applyChrome() {
+    var sheet = mode === "sheet";
+    document.getElementById("view-grid").setAttribute("aria-pressed", sheet ? "false" : "true");
+    document.getElementById("view-sheet").setAttribute("aria-pressed", sheet ? "true" : "false");
+    var interpBtn = document.getElementById("view-interpolate");
+    if (interpBtn) interpBtn.setAttribute("aria-pressed", interpolateOn ? "true" : "false");
+    document.getElementById("sheet-controls").hidden = !rightPanelOpen();
+    var columns = document.getElementById("columns");
+    if (columns) columns.classList.toggle("sheet-open", rightPanelOpen());
+    var gridExports = document.getElementById("grid-exports");
+    var sheetExports = document.getElementById("sheet-exports");
+    var exportSvg = document.getElementById("export-svg");
+    var exportPdf = document.getElementById("export-pdf");
+    var exportAll = document.getElementById("export-all");
+    if (sheet && sheetExports) {
+      exportSvg.textContent = "EXPORT PAGE SVG";
+      exportPdf.textContent = "EXPORT PAGE PDF";
+      sheetExports.insertBefore(exportPdf, exportAll);
+      sheetExports.insertBefore(exportSvg, exportPdf);
+      exportAll.hidden = false;
+    } else if (gridExports) {
+      exportSvg.textContent = "EXPORT SVG";
+      exportPdf.textContent = "EXPORT PDF";
+      gridExports.appendChild(exportSvg);
+      gridExports.appendChild(exportPdf);
+      exportAll.hidden = true;
+    }
+    if (interpolateOn) {
+      document.getElementById("mast-note").textContent = "INTERPOLATE";
+      field.classList.add("sheet");
+      stage.setAttribute("aria-label", "Y interpolate");
+    } else {
+      document.getElementById("mast-note").textContent = sheet ? "SHEET  1000" : "CONSTRUCTION";
+      field.classList.toggle("sheet", sheet);
+      stage.setAttribute("aria-label", sheet ? "Y sheet" : "Y construction");
+    }
+  }
+
+  function stepPage(dir) {
+    var page = clamp(Math.round(readNum("page")) + dir, 1, sheetPages());
+    document.getElementById("page").value = String(page);
+    last.page = page;
+    draw();
+  }
+
+  function readNum(id) {
+    var node = document.getElementById(id);
+    if (!node) return last[id];
+    var value = parseFloat(node.value);
+    if (Number.isFinite(value)) last[id] = value;
+    return last[id];
+  }
+
+  function params() {
+    var p = {
+      arm: readNum("arm"),
+      spread: readNum("spread"),
+      length: Math.max(1, readNum("length")),
+      stem: Math.max(1, readNum("stem"))
+    };
+    PARAMS.forEach(function (item) {
+      if (p[item.key] == null || !Number.isFinite(p[item.key])) p[item.key] = readNum(item.key);
+    });
+    p.offset = Math.max(0, p.offset || 0);
+    p.cutoff = Math.max(0, p.cutoff || 0);
+    p.r1 = Math.max(0, p.r1 || 0);
+    p.r2 = Math.max(0, p.r2 || 0);
+    p.r3 = Math.max(0, p.r3 || 0);
+    p.r2On = radiusToggleOn("r2") && !locks.r2;
+    p.r3On = radiusToggleOn("r3") && !locks.r3;
+    p.spread = spreadDeg(p.length, p.r1, p.arm);
+    last.spread = p.spread;
+    return p;
+  }
+
+  function layerOn(name) {
+    return !shapeOnly && layers[name] && layers[name].checked;
+  }
+
+  function syncMaster() {
+    var boxes = Object.keys(layers).map(function (key) { return layers[key]; });
+    var on = boxes.filter(function (box) { return box.checked; }).length;
+    var master = document.getElementById("guides-all");
+    master.checked = on === boxes.length;
+    master.indeterminate = on > 0 && on < boxes.length;
+  }
+
+  function draw() {
+    enforceLocks();
+    var p = params();
+    var jointShown = p.length * Math.sin(p.spread * Math.PI / 180);
+    document.getElementById("joint-readout").textContent = "JOINT " + format(jointShown, 1);
+    fitRange("offset-range", p.offset);
+    fitRange("cutoff-range", p.cutoff);
+    var preview = geometry(p);
+    if (preview && mode !== "sheet") lastGood = preview;
+    stage.replaceChildren();
+    if (interpolateOn) {
+      var interpMetrics = sheetMetrics(p);
+      refreshSheetChrome(interpMetrics);
+      syncPosterChrome();
+      syncBetween();
+      document.getElementById("mast-note").textContent = betweenOn ? "BETWEEN" : "INTERPOLATE";
+      field.classList.add("sheet");
+      field.classList.remove("poster");
+      stage.setAttribute("viewBox", "0 0 " + round(PAGE_W) + " " + round(PAGE_H));
+      stage.setAttribute("aria-label", betweenOn ? "Y between two shapes" : "Y interpolate");
+      if (betweenOn) paintBetween(svgPainter(stage), interpMetrics);
+      else paintInterpolate(svgPainter(stage));
+      updatePicked(p, interpMetrics);
+      return;
+    }
+    if (mode === "sheet") {
+      var metrics = sheetMetrics(p);
+      refreshSheetChrome(metrics);
+      syncPosterChrome();
+      if (posterActive()) {
+        document.getElementById("mast-note").textContent = "100 × 70 CM";
+        var posterNote = document.getElementById("sheet-note");
+        var posterCount = cellTotal(metrics);
+        if (posterNote) {
+          posterNote.textContent = metrics.flow === "size"
+            ? posterCount + (posterCount === 1 ? " size" : " sizes") + " on one 100 × 70 cm sheet."
+            : posterCount + (posterCount === 1 ? " shape" : " shapes") + " on one 100 × 70 cm sheet.";
+        }
+        stage.setAttribute("viewBox", "0 0 " + fmt(POSTER_W) + " " + fmt(POSTER_H));
+        stage.setAttribute("aria-label", "Y sheet 100 by 70 centimetres");
+        paintPoster(svgPainter(stage), metrics);
+      } else {
+        field.classList.remove("poster");
+        stage.setAttribute("viewBox", "0 0 " + round(PAGE_W) + " " + round(PAGE_H));
+        stage.setAttribute("aria-label", "Y sheet");
+        paintSheet(svgPainter(stage), pageIndex(), metrics);
+      }
+      if (metrics.flow === "size" && !posterActive()) {
+        document.getElementById("mast-note").textContent = "SIZE  " + cellTotal(metrics);
+      }
+      updatePicked(p, metrics);
+      return;
+    }
+    field.classList.remove("poster");
+    var g = preview || lastGood;
+    if (!g) return;
+    lastGood = g;
+    var box = frameOf(g);
+    stage.setAttribute("viewBox", box.view);
+    var root = svgEl("g");
+    root.setAttribute("transform", "scale(1 -1)");
+    stage.appendChild(root);
+    var paintRoot = root;
+    if (presetHold != null) {
+      var held = bounds(g.samples || g.poly);
+      var hx = (held.minX + held.maxX) / 2;
+      var hy = (held.minY + held.maxY) / 2;
+      var scaled = svgEl("g");
+      scaled.setAttribute("transform", "translate(" + hx + " " + hy + ") scale(" + (presetHold / 100) + ") translate(" + (-hx) + " " + (-hy) + ")");
+      root.appendChild(scaled);
+      paintRoot = scaled;
+    }
+    paintConstruction(svgPainter(paintRoot), g, { hair: false, shapeBlack: shapeOnly });
+    updatePicked(p);
+  }
+
+  function frameOf(g) {
+    var pts = (g.samples || g.poly).slice().concat(g.guidePts || []);
+    var b = bounds(pts);
+    var span = Math.max(b.maxX - b.minX, b.maxY - b.minY, 1);
+    var pad = span * 0.12;
+    var x = b.minX - pad;
+    var y = -(b.maxY + pad);
+    var w = b.maxX - b.minX + pad * 2;
+    var h = b.maxY - b.minY + pad * 2;
+    return { view: round(x) + " " + round(y) + " " + round(w) + " " + round(h), w: w, h: h, x: x, yTop: b.maxY + pad, minX: b.minX, minY: b.minY, maxX: b.maxX, maxY: b.maxY };
+  }
+
+  // The six edge lines are the letter. Each edge passes through a tip
+  // and sits `spread` degrees off that limb's centerline, so one circle
+  // at the joint is tangent to the arm edges.
+  function geometry(p) {
+    var arm = clamp(p.arm, 8, 80) * Math.PI / 180;
+    var spread = clamp(p.spread, 0.3, 70) * Math.PI / 180;
+    if (spread >= arm - 0.01) return null;
+    var length = p.length;
+    var stem = p.stem;
+    var leftTip = polar(Math.PI - arm, length);
+    var rightTip = polar(arm, length);
+    var bottomTip = polar(-Math.PI / 2, stem);
+    var leftUpper = lineThrough(leftTip, Math.PI - arm + spread);
+    var leftLower = lineThrough(leftTip, Math.PI - arm - spread);
+    var rightUpper = lineThrough(rightTip, arm - spread);
+    var rightLower = lineThrough(rightTip, arm + spread);
+    var stemLeft = lineThrough(bottomTip, -Math.PI / 2 + spread);
+    var stemRight = lineThrough(bottomTip, -Math.PI / 2 - spread);
+    var crotch = intersect(leftUpper, rightUpper);
+    var leftShoulder = intersect(leftLower, stemLeft);
+    var rightShoulder = intersect(rightLower, stemRight);
+    if (!crotch || !leftShoulder || !rightShoulder) return null;
+    if (!(crotch.y < leftTip.y - length * 0.02)) return null;
+    if (!(leftShoulder.x < -length * 0.002 && rightShoulder.x > length * 0.002)) return null;
+    if (!(leftShoulder.y > bottomTip.y + stem * 0.04 && rightShoulder.y > bottomTip.y + stem * 0.04)) return null;
+    if (!(leftShoulder.y < crotch.y && rightShoulder.y < crotch.y)) return null;
+    var poly = [leftTip, crotch, rightTip, rightShoulder, bottomTip, leftShoulder];
+    var edges = [
+      [leftTip, crotch],
+      [crotch, rightTip],
+      [rightTip, rightShoulder],
+      [rightShoulder, bottomTip],
+      [bottomTip, leftShoulder],
+      [leftShoulder, leftTip]
+    ];
+    var guidePts = [];
+    edges.forEach(function (edge) {
+      var grown = extend(edge[0], edge[1], 0.14);
+      guidePts.push(grown[0], grown[1]);
+    });
+    var jointR = length * Math.sin(spread);
+    var built = buildOutline(p, {
+      leftTip: leftTip,
+      rightTip: rightTip,
+      bottomTip: bottomTip,
+      crotch: crotch,
+      leftShoulder: leftShoulder,
+      rightShoulder: rightShoulder,
+      leftUpper: leftUpper,
+      leftLower: leftLower,
+      rightUpper: rightUpper,
+      rightLower: rightLower,
+      stemLeft: stemLeft,
+      stemRight: stemRight,
+      leftDir: { x: Math.cos(Math.PI - arm), y: Math.sin(Math.PI - arm) },
+      rightDir: { x: Math.cos(arm), y: Math.sin(arm) },
+      stemDir: { x: Math.cos(-Math.PI / 2), y: Math.sin(-Math.PI / 2) },
+      spread: spread,
+      jointR: jointR
+    });
+    (built.offsetSegs || []).forEach(function (seg) {
+      if (seg.k === "L") {
+        var grown = extend(seg.a, seg.b, 0.14);
+        guidePts.push(grown[0], grown[1]);
+      } else {
+        guidePts.push(seg.start, seg.end);
+      }
+    });
+    built.circles.forEach(function (circle) {
+      guidePts.push(
+        { x: circle.c.x + circle.r, y: circle.c.y },
+        { x: circle.c.x - circle.r, y: circle.c.y },
+        { x: circle.c.x, y: circle.c.y + circle.r },
+        { x: circle.c.x, y: circle.c.y - circle.r }
+      );
+    });
+    var arms = [
+      axis(Math.PI - arm, length, jointR * 1.7, RAY_OUT),
+      axis(arm, length, jointR * 1.7, RAY_OUT)
+    ];
+    var stemAxis = axis(-Math.PI / 2, stem, jointR * 0.8, 1.03);
+    arms.forEach(function (item) { guidePts.push(item.near, item.far); });
+    guidePts.push(stemAxis.near, stemAxis.far);
+    return {
+      poly: poly,
+      edges: edges,
+      cuts: built.cuts,
+      circles: built.circles,
+      offsetSegs: built.offsetSegs,
+      cornerIds: built.ids,
+      arms: arms,
+      stemAxis: stemAxis,
+      leftTip: leftTip,
+      rightTip: rightTip,
+      bottomTip: bottomTip,
+      jointR: jointR,
+      shape: built.cmds,
+      samples: built.samples,
+      guidePts: guidePts,
+      length: length,
+      stem: stem
+    };
+  }
+
+  // Offset projects the finished outline outward. The filled form is that
+  // outer line; the construction draws the parallel lines beside the edges.
+  function cutoffReach(tip, cornerA, cornerB, spread) {
+    var reach = Math.min(
+      Math.hypot(tip.x - cornerA.x, tip.y - cornerA.y),
+      Math.hypot(tip.x - cornerB.x, tip.y - cornerB.y)
+    );
+    return Math.max(0, reach * Math.cos(spread) * 0.98);
+  }
+
+  function tipCut(tip, dir, lineA, lineB, off, cornerA, cornerB) {
+    if (!(off > 0.05)) return null;
+    var station = { x: tip.x - dir.x * off, y: tip.y - dir.y * off };
+    var cutLine = { p: station, d: { x: -dir.y, y: dir.x } };
+    var a = intersect(cutLine, lineA);
+    var b = intersect(cutLine, lineB);
+    if (!onArm(tip, a, cornerA) || !onArm(tip, b, cornerB)) return null;
+    return { a: a, b: b };
+  }
+
+  function onArm(tip, hit, corner) {
+    if (!hit || !corner) return false;
+    var span = Math.hypot(corner.x - tip.x, corner.y - tip.y);
+    var along = Math.hypot(hit.x - tip.x, hit.y - tip.y);
+    var rest = Math.hypot(hit.x - corner.x, hit.y - corner.y);
+    return along > 0.05 && Math.abs(along + rest - span) < span * 0.02 + 0.05;
+  }
+
+  function buildOutline(p, src) {
+    var requested = Math.max(0, p.cutoff || 0);
+    var leftOff = Math.min(requested, cutoffReach(src.leftTip, src.crotch, src.leftShoulder, src.spread));
+    var rightOff = Math.min(requested, cutoffReach(src.rightTip, src.crotch, src.rightShoulder, src.spread));
+    var stemOff = Math.min(requested, cutoffReach(src.bottomTip, src.rightShoulder, src.leftShoulder, src.spread));
+    var left = tipCut(src.leftTip, src.leftDir, src.leftUpper, src.leftLower, leftOff, src.crotch, src.leftShoulder);
+    var right = tipCut(src.rightTip, src.rightDir, src.rightUpper, src.rightLower, rightOff, src.crotch, src.rightShoulder);
+    var stem = tipCut(src.bottomTip, src.stemDir, src.stemRight, src.stemLeft, stemOff, src.rightShoulder, src.leftShoulder);
+    var poly = [];
+    var ids = [];
+    var cuts = [];
+    if (left) {
+      poly.push(left.a);
+      ids.push("cutLU");
+      cuts.push([left.a, left.b]);
+    } else {
+      poly.push(src.leftTip);
+      ids.push("tipL");
+    }
+    poly.push(src.crotch);
+    ids.push("crotch");
+    if (right) {
+      poly.push(right.a);
+      ids.push("cutRU");
+      poly.push(right.b);
+      ids.push("cutRL");
+      cuts.push([right.a, right.b]);
+    } else {
+      poly.push(src.rightTip);
+      ids.push("tipR");
+    }
+    poly.push(src.rightShoulder);
+    ids.push("shR");
+    if (stem) {
+      poly.push(stem.a);
+      ids.push("cutSR");
+      poly.push(stem.b);
+      ids.push("cutSL");
+      cuts.push([stem.a, stem.b]);
+    } else {
+      poly.push(src.bottomTip);
+      ids.push("tipB");
+    }
+    poly.push(src.leftShoulder);
+    ids.push("shL");
+    if (left) {
+      poly.push(left.b);
+      ids.push("cutLL");
+    }
+    var asks = ids.map(function (id) {
+      return { r: cutoffRadius(id, p), follow: false };
+    });
+    var shaped = filletPolygon(poly, asks, ids);
+    var grown = offsetOutline(shaped.segs, Math.max(0, p.offset || 0), shaped.samples, p.r3On ? p.r3 : 0);
+    var segs = grown ? grown.segs : shaped.segs;
+    var circles = (grown ? grown.marks : shaped.circles).slice();
+    if (grown) circles = shaped.circles.concat(circles);
+    if (p.r2On && p.r2 > 0) {
+      var rounded = filletTagged(segs, p.r2, { crotch: true, shL: true, shR: true });
+      segs = rounded.segs;
+      circles = circles.concat(rounded.circles);
+    }
+    var built = segsToCmds(segs);
+    return {
+      ids: ids,
+      cuts: cuts,
+      cmds: built.cmds,
+      samples: built.samples,
+      circles: circles,
+      offsetSegs: grown ? segs : null
+    };
+  }
+
+  // Radius 3 rounds the cutoff corners on the base. Radius 2 is applied
+  // afterwards, on the outline that is actually drawn, so it follows the offset.
+  function cutoffRadius(id, p) {
+    if (p.r3On && (id === "cutLU" || id === "cutLL" || id === "cutRU" || id === "cutRL" || id === "cutSR" || id === "cutSL")) return Math.max(0, p.r3 || 0);
+    return 0;
+  }
+
+  function spreadDeg(length, r1, arm) {
+    var maxS = Math.max(0.8, (arm || 30) - 0.4);
+    var minS = 0.6;
+    var spread = Math.asin(clamp(r1 / Math.max(length, 1), 0, 0.999)) * 180 / Math.PI;
+    if (!Number.isFinite(spread)) spread = minS;
+    return clamp(spread, minS, maxS);
+  }
+
+  function radiusToggleOn(key) {
+    var box = document.getElementById(key + "-on");
+    return !!(box && box.checked);
+  }
+
+  function syncRadiusToggle(key, adopt) {
+    var box = document.getElementById(key + "-on");
+    var num = document.getElementById(key);
+    var range = document.getElementById(key + "-range");
+    var param = document.querySelector('.param[data-param="' + key + '"]');
+    var on = !!(box && box.checked && !locks[key]);
+    if (box) box.disabled = !!locks[key];
+    if (num) num.disabled = !on;
+    if (range) range.disabled = !on;
+    if (param) param.classList.toggle("is-off", !on);
+    if (adopt && on) {
+      var sized = Math.max(0, readNum("r1"));
+      var shown = format(sized, 1);
+      if (num) num.value = shown;
+      if (range) {
+        fitRange(key + "-range", sized);
+        range.value = shown;
+      }
+      last[key] = parseFloat(shown);
+    }
+  }
+
+  function outwardNormal(dx, dy, ccw) {
+    var len = Math.hypot(dx, dy) || 1;
+    if (ccw) return { x: dy / len, y: -dx / len };
+    return { x: -dy / len, y: dx / len };
+  }
+
+  function pointInPoly(pt, poly) {
+    var inside = false;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      var yi = poly[i].y;
+      var yj = poly[j].y;
+      if ((yi > pt.y) !== (yj > pt.y)) {
+        var x = (poly[j].x - poly[i].x) * (pt.y - yi) / ((yj - yi) || 1e-12) + poly[i].x;
+        if (pt.x < x) inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  function shiftSeg(seg, d, ccw, samples) {
+    if (seg.k === "L") {
+      var nrm = outwardNormal(seg.b.x - seg.a.x, seg.b.y - seg.a.y, ccw);
+      var a = { x: seg.a.x + nrm.x * d, y: seg.a.y + nrm.y * d };
+      var b = { x: seg.b.x + nrm.x * d, y: seg.b.y + nrm.y * d };
+      return { k: "L", a: a, b: b, start: a, end: b, endId: seg.endId || null };
+    }
+    var inside = pointInPoly(seg.c, samples);
+    var r = inside ? seg.r + d : seg.r - d;
+    if (!(r > 0.4)) return null;
+    var start = { x: seg.c.x + r * Math.cos(seg.a1), y: seg.c.y + r * Math.sin(seg.a1) };
+    var end = { x: seg.c.x + r * Math.cos(seg.a2), y: seg.c.y + r * Math.sin(seg.a2) };
+    return { k: "A", c: seg.c, r: r, a1: seg.a1, a2: seg.a2, ccw: seg.ccw, start: start, end: end };
+  }
+
+  function miterOrBevel(prev, next) {
+    var hit = intersect(
+      { p: prev.a, d: { x: prev.b.x - prev.a.x, y: prev.b.y - prev.a.y } },
+      { p: next.a, d: { x: next.b.x - next.a.x, y: next.b.y - next.a.y } }
+    );
+    var span = Math.hypot(prev.b.x - prev.a.x, prev.b.y - prev.a.y);
+    if (!hit || Math.hypot(hit.x - prev.b.x, hit.y - prev.b.y) > Math.max(80, span)) {
+      return { k: "L", a: prev.end, b: next.start, start: prev.end, end: next.start };
+    }
+    prev.b = hit;
+    prev.end = hit;
+    next.a = hit;
+    next.start = hit;
+    return null;
+  }
+
+  function offsetOutline(segs, d, samples, tipR) {
+    if (!(d > 0.05) || !segs || !segs.length) return null;
+    var area = 0;
+    for (var s = 0; s < samples.length; s++) {
+      var p = samples[s];
+      var q = samples[(s + 1) % samples.length];
+      area += p.x * q.y - q.x * p.y;
+    }
+    var ccw = area > 0;
+    var shifted = segs.map(function (seg) { return shiftSeg(seg, d, ccw, samples); });
+    var out = [];
+    var marks = [];
+    var n = segs.length;
+    for (var i = 0; i < n; i++) {
+      var cur = shifted[i];
+      var nxt = shifted[(i + 1) % n];
+      var src = segs[i];
+      var nextSrc = segs[(i + 1) % n];
+      if (cur) {
+        out.push(cur);
+        if (cur.k === "L" && Math.hypot(src.b.x - src.a.x, src.b.y - src.a.y) > d * 2) {
+          var nrm = outwardNormal(src.b.x - src.a.x, src.b.y - src.a.y, ccw);
+          marks.push({
+            c: { x: (src.a.x + src.b.x) / 2 + nrm.x * d / 2, y: (src.a.y + src.b.y) / 2 + nrm.y * d / 2 },
+            r: d / 2
+          });
+        }
+      }
+      if (cur && nxt && Math.hypot(cur.end.x - nxt.start.x, cur.end.y - nxt.start.y) < 0.8) continue;
+      if (cur && nxt && cur.k === "L" && nxt.k === "L" && src.k === "L" && nextSrc.k === "L") {
+        var cross = (src.b.x - src.a.x) * (nextSrc.b.y - nextSrc.a.y) - (src.b.y - src.a.y) * (nextSrc.b.x - nextSrc.a.x);
+        var convex = ccw ? cross > 1e-6 : cross < -1e-6;
+        var inLen = Math.hypot(src.b.x - src.a.x, src.b.y - src.a.y) || 1;
+        var outLen = Math.hypot(nextSrc.b.x - nextSrc.a.x, nextSrc.b.y - nextSrc.a.y) || 1;
+        var dot = ((src.b.x - src.a.x) / inLen) * ((nextSrc.b.x - nextSrc.a.x) / outLen) + ((src.b.y - src.a.y) / inLen) * ((nextSrc.b.y - nextSrc.a.y) / outLen);
+        if (convex && dot < -0.45) {
+          var n1 = outwardNormal(src.b.x - src.a.x, src.b.y - src.a.y, ccw);
+          var n2 = outwardNormal(nextSrc.b.x - nextSrc.a.x, nextSrc.b.y - nextSrc.a.y, ccw);
+          var axis = { x: n1.x + n2.x, y: n1.y + n2.y };
+          var alen = Math.hypot(axis.x, axis.y) || 1;
+          axis.x /= alen;
+          axis.y /= alen;
+          var V = src.b;
+          var h1 = intersect(
+            { p: cur.a, d: { x: cur.b.x - cur.a.x, y: cur.b.y - cur.a.y } },
+            { p: V, d: { x: -axis.y, y: axis.x } }
+          );
+          var h2 = intersect(
+            { p: nxt.a, d: { x: nxt.b.x - nxt.a.x, y: nxt.b.y - nxt.a.y } },
+            { p: V, d: { x: -axis.y, y: axis.x } }
+          );
+          if (!h1) h1 = { x: cur.end.x, y: cur.end.y };
+          if (!h2) h2 = { x: nxt.start.x, y: nxt.start.y };
+          cur.b = h1;
+          cur.end = h1;
+          nxt.a = h2;
+          nxt.start = h2;
+          out.push({ k: "L", a: h1, b: h2, start: h1, end: h2, cap: true });
+        } else {
+          var bevel = miterOrBevel(cur, nxt);
+          if (bevel) out.push(bevel);
+        }
+      } else if (!cur && nxt && out.length && out[out.length - 1].k === "L" && nxt.k === "L") {
+        var bridge = miterOrBevel(out[out.length - 1], nxt);
+        if (bridge) out.push(bridge);
+      } else if (cur && nxt) {
+        out.push({ k: "L", a: cur.end, b: nxt.start, start: cur.end, end: nxt.start });
+      }
+    }
+    var capped = filletCaps(out, tipR);
+    var built = segsToCmds(capped.segs);
+    built.segs = capped.segs;
+    built.marks = marks.concat(capped.circles);
+    return built;
+  }
+
+  function filletCaps(segs, R) {
+    if (!(R > 0.05)) return { segs: segs, circles: [] };
+    var n = segs.length;
+    var trimS = [];
+    var trimE = [];
+    for (var t = 0; t < n; t++) {
+      var src = segs[t];
+      trimS.push(src.k === "L" ? { x: src.a.x, y: src.a.y } : { x: src.start.x, y: src.start.y });
+      trimE.push(src.k === "L" ? { x: src.b.x, y: src.b.y } : { x: src.end.x, y: src.end.y });
+    }
+    var arcAfter = new Array(n);
+    for (var i = 0; i < n; i++) {
+      if (!segs[i].cap || segs[i].k !== "L") continue;
+      var prev = (i - 1 + n) % n;
+      var next = (i + 1) % n;
+      if (segs[prev].k !== "L" || segs[next].k !== "L") continue;
+      var startCut = cornerFillet(segs[prev].a, segs[i].a, segs[i].b, R);
+      var endCut = cornerFillet(segs[i].a, segs[i].b, segs[next].b, R);
+      if (startCut) {
+        trimE[prev] = { x: startCut.t1.x, y: startCut.t1.y };
+        trimS[i] = { x: startCut.t2.x, y: startCut.t2.y };
+        arcAfter[prev] = arcFromCut(startCut);
+      }
+      if (endCut) {
+        trimE[i] = { x: endCut.t1.x, y: endCut.t1.y };
+        trimS[next] = { x: endCut.t2.x, y: endCut.t2.y };
+        arcAfter[i] = arcFromCut(endCut);
+      }
+    }
+    var out = [];
+    var circles = [];
+    for (var k = 0; k < n; k++) {
+      if (segs[k].k === "L") {
+        var a = trimS[k];
+        var b = trimE[k];
+        if (Math.hypot(a.x - b.x, a.y - b.y) > 0.2) {
+          out.push({ k: "L", a: a, b: b, start: a, end: b, cap: !!segs[k].cap, endId: segs[k].endId || null });
+        }
+      } else {
+        out.push(segs[k]);
+      }
+      if (arcAfter[k]) {
+        out.push(arcAfter[k].seg);
+        circles.push(arcAfter[k].circle);
+      }
+    }
+    return { segs: out, circles: circles };
+  }
+
+  function arcFromCut(cut) {
+    return {
+      seg: {
+        k: "A",
+        c: cut.c,
+        r: cut.r,
+        a1: cut.a1,
+        a2: cut.a2,
+        ccw: cut.ccw,
+        start: cut.t1,
+        end: cut.t2
+      },
+      circle: { c: cut.c, r: cut.r }
+    };
+  }
+
+  function segsToCmds(segs) {
+    var cmds = [];
+    var samples = [];
+    segs.forEach(function (seg) {
+      if (seg.k === "L") {
+        if (!cmds.length) cmds.push({ t: "M", x: seg.a.x, y: seg.a.y });
+        cmds.push({ t: "L", x: seg.b.x, y: seg.b.y });
+        samples.push(seg.a, seg.b);
+        return;
+      }
+      if (!cmds.length) cmds.push({ t: "M", x: seg.start.x, y: seg.start.y });
+      arcCubics(seg.c, seg.r, seg.a1, seg.a2, seg.ccw).forEach(function (curve) {
+        cmds.push(curve);
+        samples.push({ x: curve.x, y: curve.y });
+      });
+      samples.push(seg.start, seg.end);
+    });
+    return { cmds: cmds, samples: samples };
+  }
+
+  function filletTagged(segs, R, ids) {
+    var n = segs.length;
+    var trimS = [];
+    var trimE = [];
+    for (var t = 0; t < n; t++) {
+      var src = segs[t];
+      trimS.push(src.k === "L" ? { x: src.a.x, y: src.a.y } : { x: src.start.x, y: src.start.y });
+      trimE.push(src.k === "L" ? { x: src.b.x, y: src.b.y } : { x: src.end.x, y: src.end.y });
+    }
+    var arcAfter = new Array(n);
+    for (var i = 0; i < n; i++) {
+      if (segs[i].k !== "L" || !ids[segs[i].endId]) continue;
+      var next = (i + 1) % n;
+      if (segs[next].k !== "L") continue;
+      var cut = cornerFillet(segs[i].a, segs[i].b, segs[next].b, R);
+      if (!cut) continue;
+      trimE[i] = { x: cut.t1.x, y: cut.t1.y };
+      trimS[next] = { x: cut.t2.x, y: cut.t2.y };
+      arcAfter[i] = arcFromCut(cut);
+    }
+    var out = [];
+    var circles = [];
+    for (var k = 0; k < n; k++) {
+      if (segs[k].k === "L") {
+        var a = trimS[k];
+        var b = trimE[k];
+        if (Math.hypot(a.x - b.x, a.y - b.y) > 0.2) {
+          out.push({ k: "L", a: a, b: b, start: a, end: b, cap: !!segs[k].cap, endId: segs[k].endId || null });
+        }
+      } else {
+        out.push(segs[k]);
+      }
+      if (arcAfter[k]) {
+        out.push(arcAfter[k].seg);
+        circles.push(arcAfter[k].circle);
+      }
+    }
+    return { segs: out, circles: circles };
+  }
+
+  function filletPolygon(poly, asks, ids) {
+    ids = ids || [];
+    var n = poly.length;
+    var cuts = [];
+    var circles = [];
+    for (var i = 0; i < n; i++) {
+      var prev = poly[(i - 1 + n) % n];
+      var next = poly[(i + 1) % n];
+      var ask = asks[i];
+      var cut = null;
+      if (ask && ask.r > 0 && (!ask.follow || radiusFits(prev, poly[i], next, ask.r))) {
+        cut = cornerFillet(prev, poly[i], next, ask.r);
+      }
+      cuts.push(cut);
+      if (cut) circles.push({ c: cut.c, r: cut.r });
+    }
+    var cmds = [];
+    var samples = [];
+    var segs = [];
+    var cursor = null;
+    function addLine(p, endId) {
+      if (cursor) segs.push({ k: "L", a: { x: cursor.x, y: cursor.y }, b: { x: p.x, y: p.y }, endId: endId || null });
+      cursor = { x: p.x, y: p.y };
+      cmds.push({ t: cmds.length ? "L" : "M", x: p.x, y: p.y });
+      samples.push(p);
+    }
+    function addArc(cut) {
+      segs.push({ k: "A", c: cut.c, r: cut.r, a1: cut.a1, a2: cut.a2, ccw: cut.ccw, start: cut.t1, end: cut.t2 });
+      cursor = { x: cut.t2.x, y: cut.t2.y };
+      arcCubics(cut.c, cut.r, cut.a1, cut.a2, cut.ccw).forEach(function (curve) {
+        cmds.push(curve);
+        samples.push({ x: curve.x, y: curve.y });
+        samples.push(arcPoint(cut.c, cut.r, curve.a0, curve.a1, 0.5));
+      });
+    }
+    addLine(cuts[0] ? cuts[0].t2 : poly[0], null);
+    for (var k = 1; k < n; k++) {
+      if (cuts[k]) {
+        addLine(cuts[k].t1, null);
+        addArc(cuts[k]);
+      } else {
+        addLine(poly[k], ids[k]);
+      }
+    }
+    if (cuts[0]) {
+      addLine(cuts[0].t1, null);
+      addArc(cuts[0]);
+    } else {
+      addLine(poly[0], ids[0]);
+    }
+    return { cmds: cmds, samples: samples, circles: circles, segs: segs };
+  }
+
+  // A tracked joint radius that cannot sit on the corner stays sharp.
+  // An edited radius is clamped to about 45% of either adjacent edge.
+  function radiusFits(A, V, B, R) {
+    var lu = Math.hypot(A.x - V.x, A.y - V.y);
+    var lw = Math.hypot(B.x - V.x, B.y - V.y);
+    if (lu < 1e-6 || lw < 1e-6) return false;
+    var cos = clamp(((A.x - V.x) / lu) * ((B.x - V.x) / lw) + ((A.y - V.y) / lu) * ((B.y - V.y) / lw), -1, 1);
+    var theta = Math.acos(cos);
+    if (theta < 0.02 || Math.PI - theta < 0.004) return false;
+    var tanHalf = Math.tan(theta / 2);
+    if (!(tanHalf > 1e-6)) return false;
+    return R / tanHalf <= 0.45 * Math.min(lu, lw) + 1e-6;
+  }
+
+  function cornerFillet(A, V, B, R) {
+    var ux = A.x - V.x;
+    var uy = A.y - V.y;
+    var wx = B.x - V.x;
+    var wy = B.y - V.y;
+    var lu = Math.hypot(ux, uy);
+    var lw = Math.hypot(wx, wy);
+    if (lu < 1e-6 || lw < 1e-6) return null;
+    ux /= lu;
+    uy /= lu;
+    wx /= lw;
+    wy /= lw;
+    var cos = clamp(ux * wx + uy * wy, -1, 1);
+    var theta = Math.acos(cos);
+    if (theta < 0.02 || Math.PI - theta < 0.004) return null;
+    var tanHalf = Math.tan(theta / 2);
+    if (!(tanHalf > 1e-6)) return null;
+    var t = R / tanHalf;
+    var maxT = 0.45 * Math.min(lu, lw);
+    var r = R;
+    if (t > maxT) {
+      t = maxT;
+      r = t * tanHalf;
+    }
+    if (t < 1e-4 || r < 1e-4) return null;
+    var bisX = ux + wx;
+    var bisY = uy + wy;
+    var bl = Math.hypot(bisX, bisY);
+    if (bl < 1e-8) return null;
+    bisX /= bl;
+    bisY /= bl;
+    var distC = r / Math.sin(theta / 2);
+    var C = { x: V.x + bisX * distC, y: V.y + bisY * distC };
+    var t1 = { x: V.x + ux * t, y: V.y + uy * t };
+    var t2 = { x: V.x + wx * t, y: V.y + wy * t };
+    var a1 = Math.atan2(t1.y - C.y, t1.x - C.x);
+    var a2 = Math.atan2(t2.y - C.y, t2.x - C.x);
+    var aV = Math.atan2(V.y - C.y, V.x - C.x);
+    var ccwSpan = wrapTau(a2 - a1);
+    var ccwToV = wrapTau(aV - a1);
+    return { t1: t1, t2: t2, c: C, r: r, a1: a1, a2: a2, ccw: ccwToV <= ccwSpan + 1e-6 };
+  }
+
+  function wrapTau(a) {
+    var turn = Math.PI * 2;
+    while (a < 0) a += turn;
+    while (a >= turn) a -= turn;
+    return a;
+  }
+
+  function arcCubics(C, r, a1, a2, ccw) {
+    var span = ccw ? wrapTau(a2 - a1) : -wrapTau(a1 - a2);
+    var curves = [];
+    var left = Math.abs(span);
+    var dir = span >= 0 ? 1 : -1;
+    var a = a1;
+    while (left > 1e-6) {
+      var step = Math.min(left, Math.PI / 2);
+      var aNext = a + dir * step;
+      curves.push(cubicArc(C, r, a, aNext));
+      a = aNext;
+      left -= step;
+    }
+    return curves;
+  }
+
+  function cubicArc(C, r, a0, a1) {
+    var delta = a1 - a0;
+    var k = (4 / 3) * Math.tan(delta / 4);
+    var c0 = Math.cos(a0);
+    var s0 = Math.sin(a0);
+    var c1 = Math.cos(a1);
+    var s1 = Math.sin(a1);
+    return {
+      t: "C",
+      x1: C.x + r * (c0 - k * s0),
+      y1: C.y + r * (s0 + k * c0),
+      x2: C.x + r * (c1 + k * s1),
+      y2: C.y + r * (s1 - k * c1),
+      x: C.x + r * c1,
+      y: C.y + r * s1,
+      a0: a0,
+      a1: a1
+    };
+  }
+
+  function arcPoint(C, r, a0, a1, u) {
+    var a = a0 + (a1 - a0) * u;
+    return { x: C.x + r * Math.cos(a), y: C.y + r * Math.sin(a) };
+  }
+
+  function axis(angle, length, back, out) {
+    var dir = { x: Math.cos(angle), y: Math.sin(angle) };
+    var perp = { x: -dir.y, y: dir.x };
+    return {
+      near: { x: -dir.x * back, y: -dir.y * back },
+      far: { x: dir.x * length * out, y: dir.y * length * out },
+      tip: { x: dir.x * length, y: dir.y * length },
+      dir: dir,
+      perp: perp,
+      length: length
+    };
+  }
+
+  function paintConstruction(painter, g, opt) {
+    var sw = Math.max(g.length, g.stem) * 0.0026;
+    if (opt.hair) sw = 1.15;
+    painter.fill(g.shape || g.poly, opt.shapeBlack ? INK : FILL);
+    if (opt.shapeBlack) return;
+    if (layerOn("rd")) {
+      (g.circles || []).forEach(function (circle) {
+        painter.circle(circle.c, circle.r, ARC, sw * 0.9, [sw * 0.7, sw * 1.15]);
+      });
+    }
+    if (layerOn("jn")) painter.circle({ x: 0, y: 0 }, g.jointR, RED, sw * 1.05, [sw * 1.6, sw * 1.5]);
+    if (layerOn("axarm")) {
+      g.arms.forEach(function (item) { painter.line(item.near, item.far, AXIS, sw, [sw * 3.2, sw * 2.2]); });
+    }
+    if (layerOn("axstem")) painter.line(g.stemAxis.near, g.stemAxis.far, AXIS, sw, [sw * 3.2, sw * 2.2]);
+    if (layerOn("tkarm")) {
+      g.arms.forEach(function (item) {
+        var h = item.length * TICK;
+        painter.line(
+          { x: item.far.x - item.perp.x * h, y: item.far.y - item.perp.y * h },
+          { x: item.far.x + item.perp.x * h, y: item.far.y + item.perp.y * h },
+          TICKC,
+          sw,
+          null
+        );
+      });
+    }
+    if (layerOn("tkbase")) {
+      var bw = g.stem * BASE;
+      painter.line(
+        { x: g.bottomTip.x - bw, y: g.bottomTip.y },
+        { x: g.bottomTip.x + bw, y: g.bottomTip.y },
+        TICKC,
+        sw,
+        null
+      );
+    }
+    if (layerOn("gd")) {
+      g.edges.forEach(function (edge) {
+        var grown = extend(edge[0], edge[1], 0.14);
+        painter.line(grown[0], grown[1], EDGE, sw, null);
+      });
+      (g.cuts || []).forEach(function (seg) {
+        var grownCut = extend(seg[0], seg[1], 0.35);
+        painter.line(grownCut[0], grownCut[1], INK, sw, null);
+      });
+      (g.offsetSegs || []).forEach(function (seg) {
+        if (seg.k === "L") {
+          var projected = extend(seg.a, seg.b, 0.16);
+          painter.line(projected[0], projected[1], INK, sw, null);
+        } else {
+          painter.stroke(arcCmds(seg), INK, sw);
+        }
+      });
+    }
+  }
+
+  function arcCmds(seg) {
+    var cmds = [{ t: "M", x: seg.start.x, y: seg.start.y }];
+    arcCubics(seg.c, seg.r, seg.a1, seg.a2, seg.ccw).forEach(function (curve) { cmds.push(curve); });
+    return cmds;
+  }
+
+  function paramByKey(key) {
+    for (var i = 0; i < PARAMS.length; i++) if (PARAMS[i].key === key) return PARAMS[i];
+    return null;
+  }
+
+  function currentAxes() {
+    return {
+      col: axisOrder[0] || null,
+      row: axisOrder[1] || null,
+      block: axisOrder[2] || null
+    };
+  }
+
+  function sheetPages() {
+    return liveMetrics && liveMetrics.pages.length ? liveMetrics.pages.length : 1;
+  }
+
+  function bindSheetRanges() {
+    PARAMS.forEach(function (item) {
+      ["start", "end", "step"].forEach(function (part) {
+        var node = document.getElementById(item.key + "-" + part);
+        if (!node || node.getAttribute("data-bound") === "1") return;
+        node.setAttribute("data-bound", "1");
+        node.addEventListener("input", function () { draw(); });
+      });
+    });
+  }
+
+  function discoverExtraParams() {
+    ["offset"].forEach(function (id) {
+      var input = document.getElementById(id);
+      if (!input || input.type === "checkbox" || input.type === "radio") return;
+      if (PARAMS.some(function (item) { return item.key === id; })) return;
+      var lo = parseFloat(input.min);
+      var hi = parseFloat(input.max);
+      if (!Number.isFinite(lo)) lo = 0;
+      if (!Number.isFinite(hi) || hi <= lo) hi = lo + 100;
+      var stepAttr = input.getAttribute("step") || "0.1";
+      var digits = String(stepAttr).indexOf(".") === -1 ? 0 : 1;
+      PARAMS.push({ key: id, label: id.toUpperCase(), lo: lo, hi: hi, digits: digits });
+      if (!Number.isFinite(last[id])) last[id] = parseFloat(input.value) || lo;
+      if (document.getElementById(id + "-start")) return;
+      var current = Number.isFinite(last[id]) ? last[id] : lo;
+      var width = Math.max((hi - lo) * 0.2, digits === 0 ? 10 : 1);
+      var start = current - width / 2;
+      var end = current + width / 2;
+      var step = digits === 0 ? Math.max(1, Math.round((end - start) / 10)) : Math.max(0.1, Math.round(((end - start) / 10) * 10) / 10);
+      var row = document.createElement("div");
+      row.className = "iter-row";
+      row.innerHTML =
+        '<div class="iter-head"><label class="iter-name"><input type="checkbox" id="iter-' + id + '" data-iter="' + id + '" aria-label="Iterate ' + id + '"><span>' + id.toUpperCase() + "</span></label>" +
+        '<span class="iter-role" id="iter-' + id + '-role"></span></div>' +
+        '<div class="iter-range" id="iter-' + id + '-range" hidden>' +
+        '<label for="' + id + '-start">START<input id="' + id + '-start" type="number" step="any" value="' + start + '" autocomplete="off"></label>' +
+        '<label for="' + id + '-end">END<input id="' + id + '-end" type="number" step="any" value="' + end + '" autocomplete="off"></label>' +
+        '<label for="' + id + '-step">STEP<input id="' + id + '-step" type="number" step="any" value="' + step + '" autocomplete="off"></label>' +
+        '<span class="iter-count" id="' + id + '-count">' + sequenceCount(start, end, step) + "</span></div>";
+      var host = document.getElementById("iters");
+      if (host) host.appendChild(row);
+      last[id + "-start"] = start;
+      last[id + "-end"] = end;
+      last[id + "-step"] = step;
+    });
+    bindSheetRanges();
+  }
+
+  function onIterToggle(event) {
+    var key = event.target.getAttribute("data-iter");
+    if (locks[key]) {
+      event.target.checked = false;
+      releaseAxis(key);
+      applyLockChrome(key);
+      draw();
+      return;
+    }
+    var limit = document.getElementById("sheet-limit");
+    if (event.target.checked) {
+      if (axisOrder.indexOf(key) === -1) {
+        if (axisOrder.length >= 3) {
+          var dropped = axisOrder.shift();
+          var droppedBox = document.querySelector('[data-iter="' + dropped + '"]');
+          if (droppedBox) droppedBox.checked = false;
+          var droppedParam = paramByKey(dropped);
+          if (limit) {
+            limit.hidden = false;
+            limit.textContent = (droppedParam ? droppedParam.label : dropped) + " turned off. Three axes only.";
+          }
+        } else if (limit) {
+          limit.hidden = true;
+          limit.textContent = "";
+        }
+        axisOrder.push(key);
+      }
+    } else {
+      axisOrder = axisOrder.filter(function (item) { return item !== key; });
+      if (limit) {
+        limit.hidden = true;
+        limit.textContent = "";
+      }
+    }
+    draw();
+  }
+
+  function endSlack(end, step) {
+    return Math.max(Math.abs(step) * 1e-8, Math.abs(end) * 1e-9, 1e-9);
+  }
+
+  function sequenceCount(start, end, step) {
+    if (!(step > 0) || !Number.isFinite(start) || !Number.isFinite(end)) return 0;
+    if (end < start) {
+      var swap = start;
+      start = end;
+      end = swap;
+    }
+    var count = Math.floor((end - start) / step + 1e-8) + 1;
+    if (!Number.isFinite(count) || count < 1) return 0;
+    if (count > 1000000) return Math.round(count);
+    var slack = endSlack(end, step);
+    var guard = 0;
+    while (count > 0 && start + (count - 1) * step > end + slack && guard < 8) {
+      count -= 1;
+      guard += 1;
+    }
+    guard = 0;
+    while (start + count * step <= end + slack && guard < 8) {
+      count += 1;
+      guard += 1;
+    }
+    return count;
+  }
+
+  function buildSeries(start, end, step) {
+    var count = sequenceCount(start, end, step);
+    if (!count) {
+      return { start: start, end: end, step: step, values: [], count: 0, ok: false, held: true, limited: false };
+    }
+    if (end < start) {
+      var swap = start;
+      start = end;
+      end = swap;
+    }
+    var limited = false;
+    if (count > 20000) {
+      var mult = Math.ceil(count / 20000);
+      step = step * mult;
+      count = sequenceCount(start, end, step);
+      limited = true;
+    }
+    var values = new Array(count);
+    var slack = endSlack(end, step);
+    var n = 0;
+    for (var i = 0; i < count; i++) {
+      var value = start + i * step;
+      if (value > end + slack) break;
+      if (value > end) value = end;
+      values[n++] = value;
+    }
+    values.length = n;
+    return { start: start, end: end, step: step, values: values, count: values.length, ok: values.length > 0, held: false, limited: limited };
+  }
+
+  function readSeries(item) {
+    var spec = buildSeries(readNum(item.key + "-start"), readNum(item.key + "-end"), readNum(item.key + "-step"));
+    spec.requestedStep = readNum(item.key + "-step");
+    return spec;
+  }
+
+  function capSeries(series, keys) {
+    function product(mult) {
+      var total = 1;
+      keys.forEach(function (key) {
+        var spec = series[key];
+        if (!spec.ok) {
+          total *= 1;
+          return;
+        }
+        total *= Math.max(1, sequenceCount(spec.start, spec.end, spec.requestedStep * mult));
+      });
+      return total;
+    }
+    if (keys.length < 3 || product(1) <= 2000) return false;
+    var lo = 1;
+    var hi = 1;
+    var guard = 0;
+    while (product(hi) > 2000 && hi < 1e9 && guard < 80) {
+      hi *= 1.5;
+      guard += 1;
+    }
+    for (var i = 0; i < 28; i++) {
+      var mid = (lo + hi) / 2;
+      if (product(mid) > 2000) lo = mid;
+      else hi = mid;
+    }
+    keys.forEach(function (key) {
+      var spec = series[key];
+      if (!spec.ok) return;
+      var next = buildSeries(spec.start, spec.end, spec.requestedStep * hi);
+      spec.start = next.start;
+      spec.end = next.end;
+      spec.step = next.step;
+      spec.values = next.values;
+      spec.count = next.count;
+      spec.limited = spec.limited || next.limited;
+      spec.capped = true;
+    });
+    return true;
+  }
+
+  function trimNum(n) {
+    if (!Number.isFinite(n)) return "";
+    var rounded = Math.round(n * 10000) / 10000;
+    return String(rounded);
+  }
+
+  function axisPhrase(key, role, spec) {
+    var name = paramByKey(key).label.toLowerCase();
+    var where = role === "col" ? "columns" : role === "row" ? "rows" : "blocks";
+    if (!spec || spec.held || !spec.ok) return name + ": " + where + ", step must be greater than 0";
+    return name + ": " + where + ", " + trimNum(spec.start) + " to " + trimNum(spec.end) + " step " + trimNum(spec.step);
+  }
+
+  function sheetNote(metrics) {
+    if (metrics.flow === "size") {
+      var sizeSpec = metrics.series.size;
+      var sizeText = (!sizeSpec || !sizeSpec.ok)
+        ? "Size, step must be greater than 0."
+        : "Size, " + trimNum(sizeSpec.start) + "% to " + trimNum(sizeSpec.end) + "% step " + trimNum(sizeSpec.step) + ".";
+      if (sizeSpec && sizeSpec.limited) sizeText += " Step increased so the sheet stays within 10000 sizes.";
+      var sizePages = metrics.pages.length;
+      sizeText += " " + sizePages + (sizePages === 1 ? " page." : " pages.");
+      return sizeText;
+    }
+    if (!axisOrder.length) return "No parameter iterated. One cell of the current shape.";
+    if (metrics.flow === "wrap") {
+      var solo = paramByKey(metrics.soloKey);
+      var spec = metrics.series[metrics.soloKey];
+      var name = solo.label.toLowerCase();
+      var text = (!spec || spec.held || !spec.ok)
+        ? name + ", step must be greater than 0."
+        : name + ", " + trimNum(spec.start) + " to " + trimNum(spec.end) + " step " + trimNum(spec.step) + ".";
+      if (metrics.limited) text += " A sequence longer than 20000 values was thinned.";
+      var wrapPages = metrics.pages.length;
+      text += " " + wrapPages + (wrapPages === 1 ? " page." : " pages.");
+      return text;
+    }
+    var bits = [];
+    ["col", "row", "block"].forEach(function (role) {
+      var key = metrics.axes[role];
+      if (key) bits.push(axisPhrase(key, role, metrics.series[key]));
+    });
+    var text = bits.join(". ") + ".";
+    if (metrics.capped) text += " Steps increased so three axes stay within 2000 cells.";
+    if (metrics.limited) text += " A sequence longer than 20000 values was thinned.";
+    var pages = metrics.pages.length;
+    text += " " + pages + (pages === 1 ? " page." : " pages.");
+    return text;
+  }
+
+  function refreshSheetChrome(metrics) {
+    var total = cellTotal(metrics);
+    var pages = Math.max(1, metrics.pages.length);
+    var pageInput = document.getElementById("page");
+    var page = clamp(Math.round(readNum("page")), 1, pages);
+    if (pageInput) {
+      pageInput.max = String(pages);
+      pageInput.value = String(page);
+    }
+    last.page = page;
+    var readout = document.getElementById("page-readout");
+    if (readout) readout.textContent = page + " / " + pages;
+    var prevBtn = document.getElementById("page-prev");
+    var nextBtn = document.getElementById("page-next");
+    if (prevBtn) prevBtn.disabled = page <= 1;
+    if (nextBtn) nextBtn.disabled = page >= pages;
+    document.getElementById("jump").max = String(Math.max(1, total));
+    document.getElementById("mast-note").textContent = "SHEET  " + total;
+    var note = document.getElementById("sheet-note");
+    if (note) note.textContent = sheetNote(metrics);
+    PARAMS.forEach(function (item) {
+      var role = document.getElementById("iter-" + item.key + "-role");
+      if (role) {
+        if (metrics.flow === "wrap") role.textContent = "";
+        else {
+          var at = axisOrder.indexOf(item.key);
+          role.textContent = at === 0 ? "COL" : at === 1 ? "ROW" : at === 2 ? "BLK" : "";
+        }
+      }
+      var range = document.getElementById("iter-" + item.key + "-range");
+      if (range) range.hidden = !locks[item.key] && axisOrder.indexOf(item.key) === -1;
+      var countEl = document.getElementById(item.key + "-count");
+      if (countEl) countEl.textContent = String(sequenceCount(readNum(item.key + "-start"), readNum(item.key + "-end"), readNum(item.key + "-step")));
+    });
+    picked = picked.filter(function (n) { return n >= 1 && n <= total; });
+    if (active > total) active = picked.length ? picked[picked.length - 1] : 0;
+  }
+
+  function specText(spec) {
+    return PARAMS.map(function (item) {
+      return item.label.toLowerCase() + " " + format(spec[item.key], item.digits);
+    }).join("    ");
+  }
+
+  function pageIndex() {
+    return clamp(Math.round(readNum("page")), 1, sheetPages()) - 1;
+  }
+
+  function inputLimit(item) {
+    var node = document.getElementById(item.key);
+    var lo = item.lo;
+    var hi = item.hi;
+    if (node) {
+      var min = parseFloat(node.min);
+      var max = parseFloat(node.max);
+      if (Number.isFinite(min)) lo = min;
+      if (Number.isFinite(max)) hi = max;
+    }
+    if (!(hi > lo)) hi = lo;
+    return { lo: lo, hi: hi };
+  }
+
+  function instanceParams(base, colT, rowT, blockT) {
+    var spec = {
+      arm: base.arm,
+      spread: base.spread,
+      length: base.length,
+      stem: base.stem
+    };
+    PARAMS.forEach(function (item) {
+      if (spec[item.key] == null) spec[item.key] = base[item.key];
+    });
+    var axes = currentAxes();
+    apply(axes.col, colT);
+    apply(axes.row, rowT);
+    apply(axes.block, blockT);
+    spec.r2On = !!base.r2On;
+    spec.r3On = !!base.r3On;
+    spec.spread = spreadDeg(spec.length, spec.r1, spec.arm);
+    return spec;
+
+    function apply(key, value) {
+      if (!key || locks[key] || value == null || !Number.isFinite(value)) return;
+      var item = paramByKey(key);
+      if (!item) return;
+      var limit = inputLimit(item);
+      spec[key] = clamp(value, limit.lo, limit.hi);
+      if (key === "length") spec.stem = spec.length;
+    }
+  }
+
+  function sizeStudyOn() {
+    return sizeOn && picked.length === 1 && mode === "sheet" && !interpolateOn;
+  }
+
+  function copySpec(base) {
+    return {
+      arm: base.arm,
+      length: base.length,
+      stem: base.stem,
+      cutoff: base.cutoff,
+      offset: base.offset,
+      r1: base.r1,
+      r2: base.r2,
+      r3: base.r3,
+      r2On: !!base.r2On,
+      r3On: !!base.r3On,
+      spread: base.spread
+    };
+  }
+
+  function rememberSizeSource(base) {
+    inSizeMetrics = true;
+    var normal = sheetMetrics(base);
+    inSizeMetrics = false;
+    var n = active || picked[0];
+    var spot = locate(n, normal);
+    sizeAnchor = copySpec(spot ? instanceParams(base, spot.colT, spot.rowT, spot.blockT) : base);
+    sizeAnchorN = n;
+    sizeSeen = copySpec(base);
+  }
+
+  function projectSizeControls(base) {
+    if (!sizeAnchor || !sizeSeen) return;
+    ["arm", "length", "stem", "cutoff", "offset", "r1", "r2", "r3"].forEach(function (key) {
+      if (base[key] !== sizeSeen[key]) {
+        sizeAnchor[key] = base[key];
+        sizeSeen[key] = base[key];
+      }
+    });
+    if (!!base.r2On !== !!sizeSeen.r2On) {
+      sizeAnchor.r2On = !!base.r2On;
+      sizeSeen.r2On = !!base.r2On;
+    }
+    if (!!base.r3On !== !!sizeSeen.r3On) {
+      sizeAnchor.r3On = !!base.r3On;
+      sizeSeen.r3On = !!base.r3On;
+    }
+  }
+
+  function sizePercents(start, end, step) {
+    start = clamp(start, 0, 100);
+    end = clamp(end, 0, 100);
+    if (!(step > 0) || !Number.isFinite(step) || !Number.isFinite(start) || !Number.isFinite(end)) {
+      return { start: start, end: end, step: step, values: [], count: 0, ok: false, held: true, limited: false };
+    }
+    if (end < start) {
+      var swap = start;
+      start = end;
+      end = swap;
+    }
+    var used = step;
+    var limited = false;
+    var span = end - start;
+    if (span === 0) {
+      return { start: start, end: end, step: used, values: [Math.round(start * 10000) / 10000], count: 1, ok: true, held: false, limited: false };
+    }
+    var count = Math.floor(span / used + 1e-8) + 1;
+    if (count > 10000) {
+      used = Math.ceil((span / 9999) * 10000) / 10000;
+      limited = true;
+    }
+    var values = [];
+    var value = start;
+    var guard = 0;
+    while (value < end - used * 1e-6 && guard < 10000) {
+      values.push(Math.round(value * 10000) / 10000);
+      value += used;
+      guard += 1;
+    }
+    values.push(Math.round(end * 10000) / 10000);
+    return { start: start, end: end, step: used, values: values, count: values.length, ok: true, held: false, limited: limited };
+  }
+
+  function sizeMetrics(base) {
+    if (!sizeAnchor) rememberSizeSource(base);
+    projectSizeControls(base);
+    var series = sizePercents(readNum("size-start"), readNum("size-end"), readNum("size-step"));
+    if (!series.ok) {
+      series = { start: 0, end: 100, step: readNum("size-step"), values: [100], count: 1, ok: false, held: true, limited: false };
+    }
+    var values = series.values.slice();
+    var spec = copySpec(sizeAnchor);
+    spec.spread = spreadDeg(spec.length, spec.r1, spec.arm);
+    var g = geometry(spec);
+    var built = values.map(function (pct) {
+      return { pct: pct, spec: spec, g: g };
+    });
+    var areaW = PAGE_W - 2 * MARGIN;
+    var areaH = PAGE_H - 2 * MARGIN - HEADER_H;
+    var across = Math.round(readNum("size-density"));
+    if (!Number.isFinite(across)) across = 12;
+    across = clamp(across, 2, 40);
+    var colsPer = across;
+    var rowsNeeded = Math.max(1, Math.ceil(values.length / colsPer));
+    var maxRows = Math.max(1, Math.floor(areaH / MIN_CELL));
+    var rowsPer = Math.min(rowsNeeded, maxRows);
+    var cellW = areaW / colsPer;
+    var cellH = areaH / rowsPer;
+    var perPage = colsPer * rowsPer;
+    var pages = [];
+    for (var i = 0; i < values.length; i += perPage) {
+      var count = Math.min(perPage, values.length - i);
+      pages.push({
+        flow: "size",
+        start: i,
+        count: count,
+        nc: colsPer,
+        nr: Math.ceil(count / colsPer),
+        cellW: cellW,
+        cellH: cellH,
+        full: count === perPage
+      });
+    }
+    if (!pages.length) {
+      pages.push({ flow: "size", start: 0, count: 1, nc: colsPer, nr: 1, cellW: cellW, cellH: cellH, full: false });
+    }
+    var maxDim = 1;
+    if (g) {
+      var box = bounds(g.samples || g.poly);
+      maxDim = Math.max(1, box.maxX - box.minX, box.maxY - box.minY);
+    }
+    var maxPct = 0;
+    values.forEach(function (pct) { if (pct > maxPct) maxPct = pct; });
+    if (!(maxPct > 0)) maxPct = 100;
+    var metrics = {
+      flow: "size",
+      base: sizeAnchor,
+      axes: { col: null, row: null, block: null },
+      series: { size: series },
+      capped: false,
+      limited: !!series.limited,
+      cols: values,
+      rows: [null],
+      blocks: [null],
+      pages: pages,
+      scales: values,
+      built: built,
+      sizeExtent: maxDim,
+      sizeMaxPct: maxPct
+    };
+    liveMetrics = metrics;
+    return metrics;
+  }
+
+  function paintSizedGlyph(painter, item, x, y, w, h, n, maxDim, maxPct) {
+    if (item && item.g && maxPct > 0) {
+      var box = bounds(item.g.samples || item.g.poly);
+      var fit = Math.min((w * 0.74) / maxDim, (h * 0.62) / maxDim);
+      painter.glyph(
+        item.g.shape || item.g.poly,
+        x + w / 2,
+        y + h / 2,
+        fit * (item.pct / maxPct),
+        (box.minX + box.maxX) / 2,
+        (box.minY + box.maxY) / 2
+      );
+    }
+    var label = item ? trimNum(item.pct) + "%" : "";
+    var numSize = clamp(Math.min(w, h) * 0.16, 3.2, 11);
+    painter.text(label, x + 2.2, y + numSize + 1.5, numSize);
+    painter.cell(x, y, w, h, n, picked.indexOf(n) !== -1, n === active);
+  }
+
+  function sheetMetrics(base) {
+    if (sizeStudyOn() && !inSizeMetrics) return sizeMetrics(base);
+    enforceLocks();
+    var axes = currentAxes();
+    var series = {};
+    var limited = false;
+    axisOrder.forEach(function (key) {
+      var spec = readSeries(paramByKey(key));
+      if (!spec.ok) {
+        spec.values = [base[key]];
+        spec.count = 1;
+        spec.held = true;
+      }
+      if (spec.limited) limited = true;
+      series[key] = spec;
+    });
+    var capped = capSeries(series, axisOrder.slice());
+    axisOrder.forEach(function (key) {
+      if (series[key].limited) limited = true;
+    });
+    if (axisOrder.length === 1) return sheetMetricsWrap(base, axes, series, capped, limited);
+    var cols = axes.col ? series[axes.col].values : [null];
+    var rows = axes.row ? series[axes.row].values : [null];
+    var blocks = axes.block ? series[axes.block].values : [null];
+    var areaW = PAGE_W - 2 * MARGIN;
+    var areaH = PAGE_H - 2 * MARGIN - HEADER_H;
+    var titleH = axes.block ? BLOCK_TITLE_H : 0;
+    var colN = Math.max(1, cols.length);
+    var rowN = Math.max(1, rows.length);
+    var blockN = Math.max(1, blocks.length);
+    var colSlice = Math.max(1, Math.min(colN, Math.floor(areaW / MIN_CELL)));
+    var rowRoom = Math.max(MIN_CELL, areaH - titleH);
+    var rowSlice = Math.max(1, Math.min(rowN, Math.floor(rowRoom / MIN_CELL)));
+    var capNc = Math.max(1, Math.min(colN, colSlice));
+    var capNr = Math.max(1, Math.min(rowN, rowSlice));
+    var capNeed = capNc * MIN_CELL;
+    var capNb = Math.floor((areaW + GUTTER) / (capNeed + GUTTER));
+    if (!axes.block || capNb < 1) capNb = 1;
+    capNb = Math.min(capNb, blockN);
+    var pageCapacity = capNc * capNr * capNb;
+    var pages = [];
+    for (var col0 = 0; col0 < colN; col0 += colSlice) {
+      var nc = Math.min(colSlice, colN - col0);
+      var need = nc * MIN_CELL;
+      var nbFit = Math.floor((areaW + GUTTER) / (need + GUTTER));
+      if (!axes.block || nbFit < 1) nbFit = 1;
+      for (var block0 = 0; block0 < blockN; block0 += nbFit) {
+        var nb = Math.min(nbFit, blockN - block0);
+        var blockW = (areaW - (nb - 1) * GUTTER) / nb;
+        var cellW = blockW / nc;
+        for (var row0 = 0; row0 < rowN; row0 += rowSlice) {
+          var nr = Math.min(rowSlice, rowN - row0);
+          var cellH = (areaH - titleH) / nr;
+          pages.push({
+            col0: col0,
+            nc: nc,
+            row0: row0,
+            nr: nr,
+            block0: block0,
+            nb: nb,
+            blockW: blockW,
+            cellW: cellW,
+            cellH: cellH,
+            titleH: titleH,
+            full: nc * nr * nb === pageCapacity
+          });
+        }
+      }
+    }
+    if (!pages.length) {
+      pages.push({ col0: 0, nc: 1, row0: 0, nr: 1, block0: 0, nb: 1, blockW: areaW, cellW: areaW, cellH: areaH, titleH: 0, full: false });
+    }
+    var metrics = {
+      base: base,
+      axes: axes,
+      series: series,
+      capped: capped,
+      limited: limited,
+      cols: cols,
+      rows: rows,
+      blocks: blocks,
+      pages: pages
+    };
+    liveMetrics = metrics;
+    return metrics;
+  }
+
+  function sheetMetricsWrap(base, axes, series, capped, limited) {
+    var key = axisOrder[0];
+    var values = series[key].values.slice();
+    if (!values.length) values = [base[key]];
+    var areaW = PAGE_W - 2 * MARGIN;
+    var areaH = PAGE_H - 2 * MARGIN - HEADER_H;
+    var colsPer = SOLO_COLS;
+    var rowsPer = SOLO_ROWS;
+    var cellW = areaW / colsPer;
+    var cellH = areaH / rowsPer;
+    var perPage = colsPer * rowsPer;
+    var pages = [];
+    for (var i = 0; i < values.length; i += perPage) {
+      var count = Math.min(perPage, values.length - i);
+      pages.push({
+        flow: "wrap",
+        start: i,
+        count: count,
+        nc: colsPer,
+        nr: Math.ceil(count / colsPer),
+        cellW: cellW,
+        cellH: cellH,
+        full: count === perPage
+      });
+    }
+    var metrics = {
+      flow: "wrap",
+      base: base,
+      axes: axes,
+      series: series,
+      capped: capped,
+      limited: limited,
+      cols: values,
+      rows: [null],
+      blocks: [null],
+      pages: pages,
+      soloKey: key
+    };
+    liveMetrics = metrics;
+    return metrics;
+  }
+
+  function cellTotal(metrics) {
+    return Math.max(1, metrics.cols.length * metrics.rows.length * metrics.blocks.length);
+  }
+
+  function numberAt(c, r, b, metrics) {
+    var cols = metrics.cols.length;
+    var rows = metrics.rows.length;
+    return b * cols * rows + r * cols + c + 1;
+  }
+
+  function locate(n, metrics) {
+    if (metrics.flow === "wrap" || metrics.flow === "size") {
+      var totalWrap = cellTotal(metrics);
+      if (n < 1 || n > totalWrap) return null;
+      var index = n - 1;
+      var wrapPage = 0;
+      for (var w = 0; w < metrics.pages.length; w++) {
+        var wrapSlot = metrics.pages[w];
+        if (index >= wrapSlot.start && index < wrapSlot.start + wrapSlot.count) {
+          wrapPage = w;
+          break;
+        }
+      }
+      return {
+        page: wrapPage,
+        colT: metrics.cols[index],
+        rowT: null,
+        blockT: null
+      };
+    }
+    var cols = metrics.cols.length;
+    var rows = metrics.rows.length;
+    var total = cellTotal(metrics);
+    if (n < 1 || n > total) return null;
+    var left = n - 1;
+    var per = cols * rows;
+    var b = Math.floor(left / per);
+    var rem = left % per;
+    var r = Math.floor(rem / cols);
+    var c = rem % cols;
+    var page = 0;
+    for (var i = 0; i < metrics.pages.length; i++) {
+      var slot = metrics.pages[i];
+      if (c >= slot.col0 && c < slot.col0 + slot.nc && r >= slot.row0 && r < slot.row0 + slot.nr && b >= slot.block0 && b < slot.block0 + slot.nb) {
+        page = i;
+        break;
+      }
+    }
+    return {
+      page: page,
+      colT: metrics.axes.col ? metrics.cols[c] : null,
+      rowT: metrics.axes.row ? metrics.rows[r] : null,
+      blockT: metrics.axes.block ? metrics.blocks[b] : null
+    };
+  }
+
+  function sheetHeader(index, metrics) {
+    if (metrics.flow === "size") {
+      var sizeSpec = metrics.series.size;
+      var sizePhrase = (!sizeSpec || !sizeSpec.ok)
+        ? "size, step must be greater than 0"
+        : "size, " + trimNum(sizeSpec.start) + "% to " + trimNum(sizeSpec.end) + "% step " + trimNum(sizeSpec.step);
+      return "Page " + (index + 1) + "/" + metrics.pages.length + "    " + sizePhrase;
+    }
+    if (metrics.flow === "wrap") {
+      var spec = metrics.series[metrics.soloKey];
+      var name = paramByKey(metrics.soloKey).label.toLowerCase();
+      var phrase = (!spec || spec.held || !spec.ok)
+        ? name + ", step must be greater than 0"
+        : name + ", " + trimNum(spec.start) + " to " + trimNum(spec.end) + " step " + trimNum(spec.step);
+      return "Page " + (index + 1) + "/" + metrics.pages.length + "    " + phrase;
+    }
+    var bits = ["Page " + (index + 1) + "/" + metrics.pages.length];
+    ["col", "row", "block"].forEach(function (role) {
+      var key = metrics.axes[role];
+      if (key) bits.push(axisPhrase(key, role, metrics.series[key]));
+    });
+    if (!metrics.axes.col && !metrics.axes.row && !metrics.axes.block) bits.push("current shape, no parameter iterated");
+    return bits.join("    ");
+  }
+
+  function sheetSubhead(index, metrics) {
+    var page = metrics.pages[index];
+    if (metrics.flow === "size" || metrics.flow === "wrap") {
+      var from = page.start + 1;
+      var to = page.start + page.count;
+      return from === to ? "cell " + from : "cells " + from + "–" + to;
+    }
+    if (!metrics.axes.col && !metrics.axes.row && !metrics.axes.block) return "held at the grid parameters";
+    var bits = [];
+    if (metrics.axes.col) bits.push("columns " + (page.col0 + 1) + "–" + (page.col0 + page.nc));
+    if (metrics.axes.row) bits.push("rows " + (page.row0 + 1) + "–" + (page.row0 + page.nr));
+    if (metrics.axes.block) bits.push("blocks " + (page.block0 + 1) + "–" + (page.block0 + page.nb));
+    var line = bits.join(", ");
+    if (metrics.capped) line += "    steps increased to stay within 2000 cells";
+    return line;
+  }
+
+  function posterActive() {
+    return posterOn && mode === "sheet" && !interpolateOn;
+  }
+
+  function syncPosterChrome() {
+    var on = posterActive();
+    var btn = document.getElementById("poster");
+    if (btn) btn.setAttribute("aria-pressed", posterOn ? "true" : "false");
+    var posterExports = document.getElementById("poster-exports");
+    if (posterExports) posterExports.hidden = !on;
+    var sheetExports = document.getElementById("sheet-exports");
+    if (sheetExports && mode === "sheet" && !interpolateOn) sheetExports.hidden = on;
+    var pager = document.getElementById("page-pager");
+    if (pager && mode === "sheet" && !interpolateOn) pager.hidden = on;
+    field.classList.toggle("poster", on);
+  }
+
+  function fitGrid(count, areaW, areaH) {
+    var target = areaW / Math.max(areaH, 1);
+    var bestCols = 1;
+    var best = Infinity;
+    var n = Math.max(1, count);
+    for (var cols = 1; cols <= n; cols++) {
+      var rows = Math.ceil(n / cols);
+      var score = Math.abs(Math.log((cols / rows) / target));
+      score += ((cols * rows - n) / (cols * rows)) * 0.08;
+      if (score < best) {
+        best = score;
+        bestCols = cols;
+      }
+    }
+    var usedRows = Math.ceil(n / bestCols);
+    return { cols: bestCols, rows: usedRows, cellW: areaW / bestCols, cellH: areaH / usedRows };
+  }
+
+  function fitBlocks(blockN, colN, rowN, areaW, areaH) {
+    var target = areaW / Math.max(areaH, 1);
+    var best = { bc: 1, br: Math.max(1, blockN), score: Infinity };
+    var n = Math.max(1, blockN);
+    for (var bc = 1; bc <= n; bc++) {
+      var br = Math.ceil(n / bc);
+      var score = Math.abs(Math.log(((bc * colN) / (br * rowN)) / target));
+      score += ((bc * br - n) / (bc * br)) * 0.08;
+      if (score < best.score) best = { bc: bc, br: br, score: score };
+    }
+    return best;
+  }
+
+  function posterTitle(metrics) {
+    var bits = ["100 × 70 CM"];
+    if (metrics.flow === "size") {
+      var sizeSpec = metrics.series.size;
+      bits.push(!sizeSpec || !sizeSpec.ok
+        ? "size"
+        : "size, " + trimNum(sizeSpec.start) + "% to " + trimNum(sizeSpec.end) + "% step " + trimNum(sizeSpec.step));
+    } else if (metrics.flow === "wrap") {
+      var spec = metrics.series[metrics.soloKey];
+      var name = paramByKey(metrics.soloKey).label.toLowerCase();
+      bits.push(!spec || spec.held || !spec.ok
+        ? name
+        : name + ", " + trimNum(spec.start) + " to " + trimNum(spec.end) + " step " + trimNum(spec.step));
+    } else if (!metrics.axes.col && !metrics.axes.row && !metrics.axes.block) {
+      bits.push("current shape");
+    } else {
+      ["col", "row", "block"].forEach(function (role) {
+        var key = metrics.axes[role];
+        if (key) bits.push(axisPhrase(key, role, metrics.series[key]));
+      });
+    }
+    var total = cellTotal(metrics);
+    bits.push(total + (metrics.flow === "size"
+      ? (total === 1 ? " size" : " sizes")
+      : (total === 1 ? " shape" : " shapes")));
+    return bits.join("    ");
+  }
+
+  function posterLayout(metrics) {
+    var areaW = POSTER_W - 2 * MARGIN;
+    var areaH = POSTER_H - 2 * MARGIN - HEADER_H;
+    var cells = [];
+    var labels = [];
+    if (metrics.flow === "wrap" || metrics.flow === "size") {
+      var count = Math.max(1, metrics.flow === "size" ? metrics.scales.length : metrics.cols.length);
+      var fit = fitGrid(count, areaW, areaH);
+      for (var i = 0; i < count; i++) {
+        cells.push({
+          n: i + 1,
+          x: MARGIN + (i % fit.cols) * fit.cellW,
+          y: MARGIN + HEADER_H + Math.floor(i / fit.cols) * fit.cellH,
+          w: fit.cellW,
+          h: fit.cellH,
+          colT: metrics.cols[i],
+          rowT: null,
+          blockT: null
+        });
+      }
+      return { cells: cells, labels: labels };
+    }
+    var colN = Math.max(1, metrics.cols.length);
+    var rowN = Math.max(1, metrics.rows.length);
+    var blockN = Math.max(1, metrics.blocks.length);
+    var pack = fitBlocks(blockN, colN, rowN, areaW, areaH);
+    var titleH = metrics.axes.block ? BLOCK_TITLE_H : 0;
+    var cellW = (areaW - (pack.bc - 1) * GUTTER) / (pack.bc * colN);
+    var cellH = (areaH - pack.br * titleH - Math.max(0, pack.br - 1) * GUTTER) / (pack.br * rowN);
+    var blockW = cellW * colN;
+    var blockH = titleH + cellH * rowN;
+    for (var b = 0; b < blockN; b++) {
+      var bc = b % pack.bc;
+      var br = Math.floor(b / pack.bc);
+      var bx = MARGIN + bc * (blockW + GUTTER);
+      var by = MARGIN + HEADER_H + br * (blockH + GUTTER);
+      if (metrics.axes.block) {
+        labels.push({
+          text: paramByKey(metrics.axes.block).label.toLowerCase() + " " + trimNum(metrics.blocks[b]),
+          x: bx,
+          y: by + 12
+        });
+      }
+      for (var r = 0; r < rowN; r++) {
+        for (var c = 0; c < colN; c++) {
+          cells.push({
+            n: numberAt(c, r, b, metrics),
+            x: bx + c * cellW,
+            y: by + titleH + r * cellH,
+            w: cellW,
+            h: cellH,
+            colT: metrics.axes.col ? metrics.cols[c] : null,
+            rowT: metrics.axes.row ? metrics.rows[r] : null,
+            blockT: metrics.axes.block ? metrics.blocks[b] : null
+          });
+        }
+      }
+    }
+    return { cells: cells, labels: labels };
+  }
+
+  function paintPoster(painter, metrics) {
+    var board = posterLayout(metrics);
+    painter.rect(0, 0, POSTER_W, POSTER_H, PAPER);
+    painter.text(posterTitle(metrics), MARGIN, MARGIN + 16, 14);
+    board.labels.forEach(function (label) {
+      painter.text(label.text, label.x, label.y, 11);
+    });
+    var sizeFit = metrics.flow === "size" ? metrics.sizeExtent : 0;
+    board.cells.forEach(function (cell) {
+      if (metrics.flow === "size") {
+        paintSizedGlyph(painter, metrics.built[cell.n - 1], cell.x, cell.y, cell.w, cell.h, cell.n, sizeFit, metrics.sizeMaxPct);
+        return;
+      }
+      var spec = instanceParams(metrics.base, cell.colT, cell.rowT, cell.blockT);
+      var g = geometry(spec);
+      if (g) {
+        var box = bounds(g.samples || g.poly);
+        var gw = Math.max(box.maxX - box.minX, 1);
+        var gh = Math.max(box.maxY - box.minY, 1);
+        var scale = Math.min((cell.w * 0.74) / gw, (cell.h * 0.62) / gh);
+        painter.glyph(
+          g.shape || g.poly,
+          cell.x + cell.w / 2,
+          cell.y + cell.h / 2,
+          scale,
+          (box.minX + box.maxX) / 2,
+          (box.minY + box.maxY) / 2
+        );
+      }
+      var numSize = clamp(Math.min(cell.w, cell.h) * 0.09, 8, 28);
+      painter.text(String(cell.n), cell.x + numSize * 0.4, cell.y + numSize * 1.15, numSize);
+      painter.cell(cell.x, cell.y, cell.w, cell.h, cell.n, picked.indexOf(cell.n) !== -1, cell.n === active);
+    });
+  }
+
+  function paintSizeSheet(painter, index, metrics) {
+    var page = metrics.pages[index];
+    if (!page) return;
+    painter.rect(0, 0, PAGE_W, PAGE_H, PAPER);
+    painter.text(sheetHeader(index, metrics), MARGIN, MARGIN + 9, 8);
+    painter.text(sheetSubhead(index, metrics), MARGIN, MARGIN + 21, 8);
+    var gridTop = MARGIN + HEADER_H;
+    for (var i = 0; i < page.count; i++) {
+      var ci = i % page.nc;
+      var ri = Math.floor(i / page.nc);
+      var at = page.start + i;
+      paintSizedGlyph(
+        painter,
+        metrics.built[at],
+        MARGIN + ci * page.cellW,
+        gridTop + ri * page.cellH,
+        page.cellW,
+        page.cellH,
+        at + 1,
+        metrics.sizeExtent,
+        metrics.sizeMaxPct
+      );
+    }
+    paintFullCue(painter, index, metrics);
+  }
+
+  function paintSheet(painter, index, metrics) {
+    if (metrics.flow === "size") {
+      paintSizeSheet(painter, index, metrics);
+      return;
+    }
+    if (metrics.flow === "wrap") {
+      paintSheetWrap(painter, index, metrics);
+      return;
+    }
+    var page = metrics.pages[index];
+    if (!page) return;
+    painter.rect(0, 0, PAGE_W, PAGE_H, PAPER);
+    painter.text(sheetHeader(index, metrics), MARGIN, MARGIN + 9, 8);
+    painter.text(sheetSubhead(index, metrics), MARGIN, MARGIN + 21, 8);
+    var gridTop = MARGIN + HEADER_H;
+    var cellsTop = gridTop + page.titleH;
+    for (var bi = 0; bi < page.nb; bi++) {
+      var b = page.block0 + bi;
+      var blockT = metrics.axes.block ? metrics.blocks[b] : null;
+      var bx = MARGIN + bi * (page.blockW + GUTTER);
+      if (metrics.axes.block) {
+        painter.text(paramByKey(metrics.axes.block).label.toLowerCase() + " " + trimNum(blockT), bx, gridTop + 12, 9);
+      }
+      for (var ri = 0; ri < page.nr; ri++) {
+        var r = page.row0 + ri;
+        var rowT = metrics.axes.row ? metrics.rows[r] : null;
+        var cellTop = cellsTop + ri * page.cellH;
+        for (var ci = 0; ci < page.nc; ci++) {
+          var c = page.col0 + ci;
+          var colT = metrics.axes.col ? metrics.cols[c] : null;
+          var number = numberAt(c, r, b, metrics);
+          var cellLeft = bx + ci * page.cellW;
+          var spec = instanceParams(metrics.base, colT, rowT, blockT);
+          var g = geometry(spec);
+          if (g) {
+            var box = bounds(g.samples || g.poly);
+            var gw = Math.max(box.maxX - box.minX, 1);
+            var gh = Math.max(box.maxY - box.minY, 1);
+            var scale = Math.min((page.cellW * 0.74) / gw, (page.cellH * 0.62) / gh);
+            painter.glyph(
+              g.shape || g.poly,
+              cellLeft + page.cellW / 2,
+              cellTop + page.cellH / 2,
+              scale,
+              (box.minX + box.maxX) / 2,
+              (box.minY + box.maxY) / 2
+            );
+          }
+          painter.text(String(number), cellLeft + 2.2, cellTop + 7.4, 5.5);
+          painter.cell(cellLeft, cellTop, page.cellW, page.cellH, number, picked.indexOf(number) !== -1, number === active);
+        }
+      }
+    }
+    paintFullCue(painter, index, metrics);
+  }
+
+  function paintSheetWrap(painter, index, metrics) {
+    var page = metrics.pages[index];
+    if (!page) return;
+    painter.rect(0, 0, PAGE_W, PAGE_H, PAPER);
+    painter.text(sheetHeader(index, metrics), MARGIN, MARGIN + 9, 8);
+    painter.text(sheetSubhead(index, metrics), MARGIN, MARGIN + 21, 8);
+    var gridTop = MARGIN + HEADER_H;
+    for (var i = 0; i < page.count; i++) {
+      var ci = i % page.nc;
+      var ri = Math.floor(i / page.nc);
+      var at = page.start + i;
+      var number = at + 1;
+      var cellLeft = MARGIN + ci * page.cellW;
+      var cellTop = gridTop + ri * page.cellH;
+      var spec = instanceParams(metrics.base, metrics.cols[at], null, null);
+      var g = geometry(spec);
+      if (g) {
+        var box = bounds(g.samples || g.poly);
+        var gw = Math.max(box.maxX - box.minX, 1);
+        var gh = Math.max(box.maxY - box.minY, 1);
+        var scale = Math.min((page.cellW * 0.74) / gw, (page.cellH * 0.62) / gh);
+        painter.glyph(
+          g.shape || g.poly,
+          cellLeft + page.cellW / 2,
+          cellTop + page.cellH / 2,
+          scale,
+          (box.minX + box.maxX) / 2,
+          (box.minY + box.maxY) / 2
+        );
+      }
+      painter.text(String(number), cellLeft + 2.2, cellTop + 7.4, 5.5);
+      painter.cell(cellLeft, cellTop, page.cellW, page.cellH, number, picked.indexOf(number) !== -1, number === active);
+    }
+    paintFullCue(painter, index, metrics);
+  }
+
+  function paintFullCue(painter, index, metrics) {
+    if (!metrics.pages || metrics.pages.length < 2) return;
+    var label = "MORE  " + (index + 1) + " / " + metrics.pages.length;
+    var size = 8;
+    var y = PAGE_H - 14;
+    var right = PAGE_W - MARGIN;
+    var labelW = label.length * size * 0.6;
+    var dashEnd = right - labelW - 8;
+    var dashStart = dashEnd - 20;
+    painter.line(
+      { x: dashStart, y: y - size * 0.28 },
+      { x: dashEnd, y: y - size * 0.28 },
+      INK,
+      1.15,
+      null
+    );
+    painter.text(label, right, y, size, "end");
+    var btnW = 38;
+    var btnH = 14;
+    var btnX = dashStart - 12 - btnW;
+    var btnY = y - 11;
+    painter.frame(btnX, btnY, btnW, btnH);
+    painter.text("NEXT", btnX + 6, y - 1, size);
+    if (painter.hotspot) painter.hotspot(btnX, btnY, btnW, btnH);
+  }
+
+  function buildInterpControls() {
+    var host = document.getElementById("interp-iters");
+    if (!host) return;
+    PARAMS.forEach(function (item) {
+      if (document.getElementById("interp-" + item.key)) return;
+      var stepId = "interp-" + item.key + "-step";
+      last[stepId] = 1;
+      var line = document.createElement("div");
+      line.className = "interp-line";
+      var label = document.createElement("label");
+      label.className = "iter-name";
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.id = "interp-" + item.key;
+      box.setAttribute("data-interp", item.key);
+      box.checked = interpOrder.indexOf(item.key) !== -1;
+      box.setAttribute("aria-label", "Include " + item.label.toLowerCase() + " in interpolate");
+      var name = document.createElement("span");
+      name.textContent = item.label;
+      label.appendChild(box);
+      label.appendChild(name);
+      var stepLabel = document.createElement("label");
+      stepLabel.className = "interp-step";
+      stepLabel.htmlFor = stepId;
+      stepLabel.appendChild(document.createTextNode("STEP"));
+      var input = document.createElement("input");
+      input.id = stepId;
+      input.type = "number";
+      input.step = "any";
+      input.value = "1";
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("aria-label", item.label.toLowerCase() + " step");
+      stepLabel.appendChild(input);
+      line.appendChild(label);
+      line.appendChild(stepLabel);
+      host.appendChild(line);
+    });
+  }
+
+  function onInterpToggle(event) {
+    var key = event.target.getAttribute("data-interp");
+    if (!key) return;
+    if (locks[key]) {
+      event.target.checked = false;
+      releaseInterp(key);
+      applyLockChrome(key);
+      draw();
+      return;
+    }
+    var limit = document.getElementById("interp-limit");
+    if (event.target.checked) {
+      if (interpOrder.indexOf(key) === -1) {
+        if (interpOrder.length >= 2) {
+          var dropped = interpOrder.shift();
+          var droppedBox = document.getElementById("interp-" + dropped);
+          if (droppedBox) droppedBox.checked = false;
+          var droppedParam = paramByKey(dropped);
+          if (limit) {
+            limit.hidden = false;
+            limit.textContent = (droppedParam ? droppedParam.label : dropped) + " turned off. Two parameters only.";
+          }
+        } else if (limit) {
+          limit.hidden = true;
+          limit.textContent = "";
+        }
+        interpOrder.push(key);
+      }
+    } else {
+      interpOrder = interpOrder.filter(function (item) { return item !== key; });
+      if (limit) {
+        limit.hidden = true;
+        limit.textContent = "";
+      }
+    }
+    draw();
+  }
+
+  function readInterpStep(key) {
+    var value = readNum("interp-" + key + "-step");
+    return value > 0 ? value : 0;
+  }
+
+  function interpSeries(spec, key) {
+    var item = paramByKey(key);
+    var limit = inputLimit(item);
+    var center = clamp(spec[key], limit.lo, limit.hi);
+    var step = readInterpStep(key);
+    var values = [];
+    for (var i = -INTERP_N; i <= INTERP_N; i++) values.push(clamp(center + i * step, limit.lo, limit.hi));
+    return { values: values, step: step, center: center };
+  }
+
+  function varySpec(spec, pairs) {
+    var next = {};
+    PARAMS.forEach(function (item) { next[item.key] = spec[item.key]; });
+    next.r2On = !!spec.r2On;
+    next.r3On = !!spec.r3On;
+    pairs.forEach(function (pair) {
+      if (!pair.key || locks[pair.key] || pair.value == null || !Number.isFinite(pair.value)) return;
+      var item = paramByKey(pair.key);
+      if (!item) return;
+      var limit = inputLimit(item);
+      next[pair.key] = clamp(pair.value, limit.lo, limit.hi);
+      if (pair.key === "length") next.stem = next.length;
+    });
+    next.spread = spreadDeg(next.length, next.r1, next.arm);
+    return next;
+  }
+
+  function shownShapeCount() {
+    return picked.filter(function (n) { return heldOn[n] !== false; }).length;
+  }
+
+  function interpFlowText() {
+    if (shownShapeCount() >= 3) {
+      return "Each column has its own parameters. Steps run down, then from the top of the next inner column.";
+    }
+    if (!interpOrder.length) return "No parameter included. Each shape held.";
+    if (interpOrder.length === 1) {
+      return paramByKey(interpOrder[0]).label.toLowerCase() + " steps through the column, step " + trimNum(readInterpStep(interpOrder[0])) + ".";
+    }
+    return paramByKey(interpOrder[0]).label.toLowerCase() + " across, " + paramByKey(interpOrder[1]).label.toLowerCase() + " down.";
+  }
+
+  function columnHead(shape, keys, local) {
+    if (!keys.length) return pad(shape.n);
+    return pad(shape.n) + "    " + keys.map(function (key, index) {
+      var step = local ? columnStep(shape.n, key) : readInterpStep(key);
+      var place = !local ? (keys.length === 1 ? "" : (index === 0 ? "columns " : "rows ")) : (keys.length === 1 ? "down " : (index === 0 ? "down " : "across "));
+      var value = local ? shape.spec[key] : interpSeries(shape.spec, key).center;
+      return place + paramByKey(key).label.toLowerCase() + " " + trimNum(value) + " step " + trimNum(step);
+    }).join("    ");
+  }
+
+  function checkedShapes(metrics) {
+    var list = [];
+    picked.forEach(function (n) {
+      if (heldOn[n] === false) return;
+      var spot = locate(n, metrics);
+      if (!spot) return;
+      list.push({ n: n, spec: instanceParams(metrics.base, spot.colT, spot.rowT, spot.blockT) });
+    });
+    return list.slice(0, 3);
+  }
+
+  function interpSlot(index, wide) {
+    var gutter = wide ? INTERP_GUTTER_WIDE : INTERP_GUTTER;
+    var colW = (PAGE_W - 2 * MARGIN - 2 * gutter) / 3;
+    return {
+      x: MARGIN + index * (colW + gutter),
+      y: MARGIN,
+      w: colW,
+      h: PAGE_H - 2 * MARGIN
+    };
+  }
+
+  function blendSpec(a, b, t) {
+    var spec = copySpec(a);
+    ["arm", "length", "cutoff", "stem", "offset", "r1", "r2", "r3"].forEach(function (key) {
+      spec[key] = a[key] + (b[key] - a[key]) * t;
+    });
+    spec.r2On = !!(a.r2On || b.r2On);
+    spec.r3On = !!(a.r3On || b.r3On);
+    spec.spread = spreadDeg(spec.length, spec.r1, spec.arm);
+    return spec;
+  }
+
+  function betweenCount() {
+    var count = Math.round(readNum("between-steps"));
+    if (!Number.isFinite(count)) count = 8;
+    return clamp(count, 2, 66);
+  }
+
+  function betweenForms(metrics) {
+    var shapes = checkedShapes(metrics);
+    if (shapes.length < 2) return null;
+    var count = betweenCount();
+    var forms = [];
+    for (var i = 0; i < count; i++) {
+      forms.push(blendSpec(shapes[0].spec, shapes[1].spec, i / (count - 1)));
+    }
+    return { a: shapes[0], b: shapes[1], forms: forms };
+  }
+
+  function syncBetween() {
+    var btn = document.getElementById("interp-between");
+    if (btn) btn.setAttribute("aria-pressed", betweenOn ? "true" : "false");
+    var controls = document.getElementById("between-controls");
+    if (controls) controls.hidden = !betweenOn;
+    var note = document.getElementById("between-note");
+    var countEl = document.getElementById("between-count");
+    if (countEl) countEl.textContent = String(betweenCount());
+    if (!note) return;
+    var n = shownShapeCount();
+    if (n < 2) note.textContent = "Select two shapes.";
+    else if (n > 2) note.textContent = "Uses the first two shapes. Each parameter moves from one to the other.";
+    else note.textContent = "Each parameter moves from the first shape to the second.";
+  }
+
+  function paintBetween(painter, metrics) {
+    metrics = metrics || liveMetrics || sheetMetrics(params());
+    painter.rect(0, 0, PAGE_W, PAGE_H, PAPER);
+    var run = betweenForms(metrics);
+    if (!run) {
+      painter.text("Select two shapes.", MARGIN, MARGIN + 14, 10);
+      return;
+    }
+    painter.text(pad(run.a.n) + "  to  " + pad(run.b.n) + "    " + run.forms.length + " steps", MARGIN, MARGIN + 12, 9);
+    var areaW = PAGE_W - 2 * MARGIN;
+    var areaH = PAGE_H - 2 * MARGIN - HEADER_H;
+    var fit = fitGrid(run.forms.length, areaW, areaH);
+    run.forms.forEach(function (spec, i) {
+      paintInterpCell(
+        painter,
+        spec,
+        MARGIN + (i % fit.cols) * fit.cellW,
+        MARGIN + HEADER_H + Math.floor(i / fit.cols) * fit.cellH,
+        fit.cellW,
+        fit.cellH,
+        i + 1,
+        i === 0 || i === run.forms.length - 1
+      );
+    });
+  }
+
+  function exportBetweenSvg() {
+    var doc = blankSvg(PAGE_W, PAGE_H);
+    paintBetween(svgPainter(doc, false), sheetMetrics(params()));
+    download(sheetFileName("between", "svg"), serialize(doc), "image/svg+xml");
+  }
+
+  function exportBetweenEps() {
+    download(sheetFileName("between", "eps"), betweenEps(), "application/postscript");
+  }
+
+  function exportBetweenPdf() {
+    download(sheetFileName("between", "pdf"), buildPdf([betweenPage()]), "application/pdf");
+  }
+
+  function betweenPage() {
+    var page = pdfPage(PAGE_W, PAGE_H);
+    page.ops.push("q 1 0 0 -1 0 " + fmt(PAGE_H) + " cm");
+    paintBetween(page, sheetMetrics(params()));
+    page.ops.push("Q");
+    return { width: PAGE_W, height: PAGE_H, stream: page.ops.join("\n") };
+  }
+
+  function betweenEps() {
+    var page = epsPage();
+    page.ops.push("gsave");
+    page.ops.push("[1 0 0 -1 0 " + fmt(PAGE_H) + "] concat");
+    paintBetween(page, sheetMetrics(params()));
+    page.ops.push("grestore");
+    return [
+      "%!PS-Adobe-3.0 EPSF-3.0",
+      "%%BoundingBox: 0 0 " + Math.ceil(PAGE_W) + " " + Math.ceil(PAGE_H),
+      "%%HiResBoundingBox: 0 0 " + fmt(PAGE_W) + " " + fmt(PAGE_H),
+      "%%Title: Y GRID between",
+      "%%Creator: Y GRID",
+      "%%LanguageLevel: 2",
+      "%%EndComments",
+      page.ops.join("\n"),
+      "%%EOF",
+      ""
+    ].join("\n");
+  }
+
+  function paintInterpolate(painter) {
+    painter.rect(0, 0, PAGE_W, PAGE_H, PAPER);
+    var metrics = liveMetrics || sheetMetrics(params());
+    var shapes = checkedShapes(metrics);
+    var wide = shapes.length >= 3;
+    shapes.forEach(function (shape, index) {
+      paintInterpColumn(painter, shape, index, wide);
+    });
+  }
+
+  function columnKeys(shape, local) {
+    var source = local ? (columnInterp[shape.n] || []) : interpOrder;
+    return source.filter(function (key) { return !locks[key]; }).slice(0, 2);
+  }
+
+  function columnStep(n, key) {
+    var node = document.querySelector('[data-col-step="' + n + ":" + key + '"]');
+    var value = node ? parseFloat(node.value) : NaN;
+    if (!(value > 0)) value = columnSteps[n] && columnSteps[n][key] > 0 ? columnSteps[n][key] : 1;
+    return value;
+  }
+
+  function steppedValues(spec, key, step, maxCount) {
+    var item = paramByKey(key);
+    var limit = inputLimit(item);
+    var start = clamp(spec[key], limit.lo, limit.hi);
+    var values = [start];
+    if (!(step > 0) || maxCount < 2) return values;
+    for (var i = 1; i < maxCount; i++) {
+      var next = clamp(start + i * step, limit.lo, limit.hi);
+      if (Math.abs(next - values[values.length - 1]) < 1e-6) break;
+      values.push(next);
+    }
+    return values;
+  }
+
+  function paintInterpColumn(painter, shape, index, wide) {
+    var slot = interpSlot(index, wide);
+    var keys = columnKeys(shape, wide);
+    painter.text(columnHead(shape, keys, wide), slot.x, slot.y + 8, 7);
+    var top = slot.y + 16;
+    var height = Math.max(1, slot.h - 16);
+    if (wide) {
+      if (keys.length) paintInterpDown(painter, shape, keys, slot.x, top, slot.w, height);
+      else paintInterpCell(painter, shape.spec, slot.x, top, slot.w / 2, height / 6, 1, true);
+      return;
+    }
+    if (keys.length >= 2) paintInterpMatrix(painter, shape, keys[0], keys[1], slot.x, top, slot.w, height);
+    else if (keys.length === 1) paintInterpFlow(painter, shape, keys[0], slot.x, top, slot.w, height);
+    else paintInterpCell(painter, shape.spec, slot.x, top, slot.w / SOLO_COLS, height / SOLO_ROWS, 1, true);
+  }
+
+  // The picked shape is the first cell. Steps run down the inner column,
+  // then continue at the top of the next one. A second parameter restarts
+  // that downward series in each inner column.
+  function paintInterpDown(painter, shape, keys, x, y, w, h) {
+    var rows = Math.max(4, Math.min(9, Math.floor(h / 44)));
+    var cellH = h / rows;
+    var down = steppedValues(shape.spec, keys[0], columnStep(shape.n, keys[0]), keys[1] ? rows : rows * 2);
+    if (keys[1]) {
+      var across = steppedValues(shape.spec, keys[1], columnStep(shape.n, keys[1]), 2);
+      var cellW = w / across.length;
+      var n = 1;
+      for (var c = 0; c < across.length; c++) {
+        for (var r = 0; r < down.length; r++) {
+          paintInterpCell(
+            painter,
+            varySpec(shape.spec, [
+              { key: keys[0], value: down[r] },
+              { key: keys[1], value: across[c] }
+            ]),
+            x + c * cellW,
+            y + r * cellH,
+            cellW,
+            cellH,
+            n,
+            n === 1
+          );
+          n += 1;
+        }
+      }
+      return;
+    }
+    var cellW = w / 2;
+    down.forEach(function (value, i) {
+      var c = Math.floor(i / rows);
+      var r = i % rows;
+      paintInterpCell(
+        painter,
+        varySpec(shape.spec, [{ key: keys[0], value: value }]),
+        x + c * cellW,
+        y + r * cellH,
+        cellW,
+        cellH,
+        i + 1,
+        i === 0
+      );
+    });
+  }
+
+  function paintInterpMatrix(painter, shape, colKey, rowKey, x, y, w, h) {
+    var cols = interpSeries(shape.spec, colKey);
+    var rows = interpSeries(shape.spec, rowKey);
+    var nc = cols.values.length;
+    var nr = rows.values.length;
+    var cellW = w / nc;
+    var cellH = h / nr;
+    for (var r = 0; r < nr; r++) {
+      for (var c = 0; c < nc; c++) {
+        paintInterpCell(
+          painter,
+          varySpec(shape.spec, [
+            { key: colKey, value: cols.values[c] },
+            { key: rowKey, value: rows.values[r] }
+          ]),
+          x + c * cellW,
+          y + r * cellH,
+          cellW,
+          cellH,
+          r * nc + c + 1,
+          c === INTERP_N && r === INTERP_N
+        );
+      }
+    }
+  }
+
+  // One parameter flows in the sheet's reading order. The column count is the
+  // sheet's six, scaled to this column, so the steps wrap onto the next row.
+  function paintInterpFlow(painter, shape, key, x, y, w, h) {
+    var series = interpSeries(shape.spec, key);
+    var pageW = PAGE_W - 2 * MARGIN;
+    var nc = Math.max(1, Math.min(SOLO_COLS, Math.round(SOLO_COLS * w / pageW)));
+    var cellW = w / nc;
+    var cellH = (PAGE_H - 2 * MARGIN - HEADER_H) / SOLO_ROWS;
+    var rowsNeeded = Math.ceil(series.values.length / nc);
+    if (cellH * rowsNeeded > h) cellH = h / rowsNeeded;
+    series.values.forEach(function (value, i) {
+      var c = i % nc;
+      var r = Math.floor(i / nc);
+      paintInterpCell(
+        painter,
+        varySpec(shape.spec, [{ key: key, value: value }]),
+        x + c * cellW,
+        y + r * cellH,
+        cellW,
+        cellH,
+        i + 1,
+        i === INTERP_N
+      );
+    });
+  }
+
+  function paintInterpCell(painter, spec, x, y, w, h, number, center) {
+    var g = geometry(spec);
+    if (g) {
+      var box = bounds(g.samples || g.poly);
+      var gw = Math.max(box.maxX - box.minX, 1);
+      var gh = Math.max(box.maxY - box.minY, 1);
+      var scale = Math.min((w * 0.74) / gw, (h * 0.62) / gh);
+      painter.glyph(
+        g.shape || g.poly,
+        x + w / 2,
+        y + h / 2,
+        scale,
+        (box.minX + box.maxX) / 2,
+        (box.minY + box.maxY) / 2
+      );
+    }
+    painter.text(String(number), x + 2.2, y + 7.4, 5.5);
+    if (center) painter.frame(x, y, w, h);
+  }
+
+  function onColumnInterpToggle(n, key, on) {
+    if (locks[key]) {
+      draw();
+      return;
+    }
+    var list = (columnInterp[n] || []).slice();
+    var limit = document.getElementById("interp-limit");
+    if (on) {
+      if (list.indexOf(key) === -1) {
+        if (list.length >= 2) {
+          var dropped = list.shift();
+          var droppedParam = paramByKey(dropped);
+          if (limit) {
+            limit.hidden = false;
+            limit.textContent = (droppedParam ? droppedParam.label : dropped) + " turned off in " + pad(n) + ". Two parameters per column.";
+          }
+        } else if (limit) {
+          limit.hidden = true;
+          limit.textContent = "";
+        }
+        list.push(key);
+      }
+    } else {
+      list = list.filter(function (item) { return item !== key; });
+      if (limit) {
+        limit.hidden = true;
+        limit.textContent = "";
+      }
+    }
+    columnInterp[n] = list;
+    draw();
+  }
+
+  function renderHeld(base, metrics) {
+    if (picked.length < 3) showCap = false;
+    var cap = document.getElementById("interp-cap");
+    if (cap) cap.hidden = !showCap;
+    var flow = document.getElementById("interp-flow");
+    if (flow) flow.textContent = interpFlowText();
+    var local = shownShapeCount() >= 3;
+    var stepsLabel = document.getElementById("interp-steps-label");
+    var stepsHost = document.getElementById("interp-iters");
+    if (stepsLabel) stepsLabel.hidden = local;
+    if (stepsHost) stepsHost.hidden = local;
+    var host = document.getElementById("interp-held");
+    if (!host) return;
+    var typing = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-col-step");
+    if (typing) return;
+    if (!metrics) metrics = sheetMetrics(base || params());
+    host.replaceChildren();
+    if (!picked.length) {
+      var empty = document.createElement("p");
+      empty.className = "note";
+      empty.textContent = "Shift-click up to 3 cells.";
+      host.appendChild(empty);
+      return;
+    }
+    var shown = picked.filter(function (n) { return heldOn[n] !== false; });
+    picked.forEach(function (n) {
+      var spot = locate(n, metrics);
+      var spec = spot ? instanceParams(metrics.base, spot.colT, spot.rowT, spot.blockT) : null;
+      var row = document.createElement("div");
+      row.className = "held-row";
+      var head = document.createElement("div");
+      head.className = "held-head";
+      var label = document.createElement("label");
+      label.className = "iter-name";
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = heldOn[n] !== false;
+      box.setAttribute("data-held", String(n));
+      box.setAttribute("aria-label", "Show " + pad(n) + " in interpolate");
+      var name = document.createElement("span");
+      name.textContent = pad(n);
+      label.appendChild(box);
+      label.appendChild(name);
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.setAttribute("data-remove", String(n));
+      remove.setAttribute("aria-label", "Remove " + pad(n));
+      head.appendChild(label);
+      head.appendChild(remove);
+      row.appendChild(head);
+      if (spec) {
+        var para = document.createElement("p");
+        para.className = "note held-spec";
+        para.textContent = PARAMS.map(function (item) {
+          return item.label + " " + format(spec[item.key], item.digits);
+        }).join("\n");
+        row.appendChild(para);
+      }
+      if (local && heldOn[n] !== false && spec) {
+        row.appendChild(columnParamList(n, shown.indexOf(n) + 1));
+      }
+      host.appendChild(row);
+    });
+  }
+
+  function columnParamList(n, columnNumber) {
+    var wrap = document.createElement("div");
+    wrap.className = "held-params";
+    var tag = document.createElement("p");
+    tag.className = "note";
+    tag.textContent = "COLUMN " + columnNumber;
+    wrap.appendChild(tag);
+    var selected = columnInterp[n] || [];
+    var ordered = selected.map(paramByKey).filter(Boolean).concat(PARAMS.filter(function (item) {
+      return selected.indexOf(item.key) === -1;
+    }));
+    ordered.forEach(function (item) {
+      var stepId = "col-" + n + "-" + item.key + "-step";
+      var line = document.createElement("div");
+      line.className = "interp-line";
+      if (locks[item.key]) line.classList.add("is-locked");
+      var label = document.createElement("label");
+      label.className = "iter-name";
+      var box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = selected.indexOf(item.key) !== -1;
+      box.disabled = !!locks[item.key];
+      box.setAttribute("data-col-shape", String(n));
+      box.setAttribute("data-col-key", item.key);
+      box.setAttribute("aria-label", "Vary " + item.label.toLowerCase() + " in column " + columnNumber);
+      var name = document.createElement("span");
+      name.textContent = item.label;
+      label.appendChild(box);
+      label.appendChild(name);
+      var stepLabel = document.createElement("label");
+      stepLabel.className = "interp-step";
+      stepLabel.htmlFor = stepId;
+      stepLabel.appendChild(document.createTextNode("STEP"));
+      var input = document.createElement("input");
+      input.id = stepId;
+      input.type = "number";
+      input.step = "any";
+      input.min = "0";
+      input.value = String(columnSteps[n] && columnSteps[n][item.key] > 0 ? columnSteps[n][item.key] : 1);
+      input.disabled = !!locks[item.key];
+      input.setAttribute("data-col-step", n + ":" + item.key);
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("aria-label", item.label.toLowerCase() + " step for column " + columnNumber);
+      stepLabel.appendChild(input);
+      line.appendChild(label);
+      line.appendChild(stepLabel);
+      wrap.appendChild(line);
+    });
+    return wrap;
+  }
+
+  function singleOut(n) {
+    var metrics = sheetMetrics(params());
+    n = clamp(Math.round(n), 1, cellTotal(metrics));
+    var spot = locate(n, metrics);
+    if (!spot) return;
+    picked = [n];
+    heldOn = {};
+    heldOn[n] = true;
+    showCap = false;
+    active = n;
+    document.getElementById("jump").value = String(n);
+    document.getElementById("page").value = String(spot.page + 1);
+    last.page = spot.page + 1;
+    last.jump = n;
+    if (mode !== "sheet") setMode("sheet");
+    else draw();
+  }
+
+  function updatePicked(base, metrics) {
+    var has = picked.length > 0;
+    ["open-picked", "export-picked-svg", "export-picked-pdf", "clear-picked"].forEach(function (id) {
+      document.getElementById(id).hidden = !has || mode !== "sheet";
+    });
+    if (rightPanelOpen()) renderHeld(base, metrics);
+    var meta = document.getElementById("picked-meta");
+    if (!meta || !rightPanelOpen()) return;
+    if (!has) {
+      meta.textContent = "Click a cell. Shift-click adds another.";
+      var idleStudy = document.getElementById("size-study");
+      if (idleStudy) idleStudy.hidden = true;
+      return;
+    }
+    var study = document.getElementById("size-study");
+    if (study) study.hidden = picked.length !== 1 || mode !== "sheet" || interpolateOn;
+    var sizeCount = document.getElementById("size-count");
+    if (sizeCount) sizeCount.textContent = String(sizePercents(readNum("size-start"), readNum("size-end"), readNum("size-step")).count);
+    var sizeRange = document.getElementById("size-range");
+    if (sizeRange) sizeRange.hidden = !sizeOn;
+    if (!metrics) metrics = sheetMetrics(base);
+    var focus = locate(active || picked[picked.length - 1], metrics);
+    var spec = focus ? instanceParams(base, focus.colT, focus.rowT, focus.blockT) : null;
+    var list = picked.slice().sort(function (a, b) { return a - b; }).join(", ");
+    meta.textContent = (spec
+      ? pad(active || picked[picked.length - 1]) + "   " + specText(spec) + "    "
+      : "") + (picked.length === 1 ? "" : picked.length + " selected  " + list);
+  }
+
+  function openPicked() {
+    var n = active || picked[picked.length - 1];
+    var base = params();
+    var metrics = sheetMetrics(base);
+    var spec = metrics.flow === "size" && metrics.built[n - 1] ? metrics.built[n - 1].spec : null;
+    if (!spec) {
+      var spot = locate(n, metrics);
+      if (!spot) return;
+      spec = instanceParams(base, spot.colT, spot.rowT, spot.blockT);
+    }
+    PARAMS.forEach(function (item) {
+      setParam(item.key, spec[item.key]);
+    });
+    setMode("grid");
+  }
+
+  function setParam(id, value) {
+    if (locks[id]) return;
+    var item = paramByKey(id);
+    var digits = item ? item.digits : (id === "stem" || id === "length" ? 0 : 1);
+    var shown = format(value, digits);
+    document.getElementById(id).value = shown;
+    last[id] = parseFloat(shown);
+    if (ranges[id]) document.getElementById(ranges[id]).value = shown;
+    if (ranges[id]) fitRange(ranges[id], last[id]);
+    if (id === "length") matchStem(last[id]);
+  }
+
+  function shapeRecord(n) {
+    var base = params();
+    var metrics = sheetMetrics(base);
+    if (metrics.flow === "size") {
+      var item = metrics.built[n - 1];
+      if (!item || !item.g) return null;
+      return { n: n, spec: item.spec, g: item.g, spot: locate(n, metrics), pct: item.pct };
+    }
+    var spot = locate(n, metrics);
+    if (!spot) return null;
+    var spec = instanceParams(base, spot.colT, spot.rowT, spot.blockT);
+    var g = geometry(spec);
+    if (!g) return null;
+    return { n: n, spec: spec, g: g, spot: spot };
+  }
+
+  function loadPresets() {
+    try {
+      var stored = JSON.parse(localStorage.getItem("y-grid-presets") || "[]");
+      return Array.isArray(stored) ? stored : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function storePresets(list) {
+    try { localStorage.setItem("y-grid-presets", JSON.stringify(list)); } catch (err) {}
+  }
+
+  function shapeOutline(g) {
+    var pts = g.shape || g.poly;
+    var b = bounds(g.samples || g.poly);
+    var span = Math.max(b.maxX - b.minX, b.maxY - b.minY, 1);
+    var pad = span * 0.14;
+    var x = b.minX - pad;
+    var y = -(b.maxY + pad);
+    var w = b.maxX - b.minX + pad * 2;
+    var h = b.maxY - b.minY + pad * 2;
+    return {
+      d: pathData(pts),
+      view: round(x) + " " + round(y) + " " + round(w) + " " + round(h),
+      cx: (b.minX + b.maxX) / 2,
+      cy: (b.minY + b.maxY) / 2
+    };
+  }
+
+  function shapesToSave() {
+    if ((mode === "sheet" || interpolateOn) && picked.length) {
+      return picked.slice().sort(function (a, b) { return a - b; }).map(shapeRecord).filter(Boolean);
+    }
+    var p = params();
+    var g = geometry(p) || lastGood;
+    if (!g) return [];
+    return [{ spec: p, g: g }];
+  }
+
+  function presetOutline(item) {
+    if (item && item.d && item.view) return item;
+    if (!item || !item.spec) return null;
+    var spec = copySpec(item.spec);
+    spec.spread = spreadDeg(spec.length, spec.r1, spec.arm);
+    var g = geometry(spec);
+    if (!g) return null;
+    var outline = shapeOutline(g);
+    outline.pct = item.pct;
+    return outline;
+  }
+
+  function cleanPresetName(value) {
+    return String(value || "").replace(/\s+/g, " ").trim().slice(0, 32);
+  }
+
+  function presetName(list) {
+    var n = 1;
+    list.forEach(function (item) {
+      var value = parseInt(item.name, 10);
+      if (value >= n) n = value + 1;
+    });
+    var text = String(n);
+    while (text.length < 2) text = "0" + text;
+    return text;
+  }
+
+  function renderPresets() {
+    var list = document.getElementById("preset-list");
+    if (!list) return;
+    list.innerHTML = "";
+    loadPresets().forEach(function (item, index) {
+      var outline = presetOutline(item);
+      var row = document.createElement("div");
+      row.className = "preset";
+      var load = document.createElement("button");
+      load.type = "button";
+      load.className = "preset-load";
+      load.setAttribute("data-preset", String(index));
+      var caption = item.name;
+      load.setAttribute("aria-label", "Preset " + caption);
+      load.title = item.spec ? specText(item.spec) : caption;
+      if (outline) {
+        var svg = svgEl("svg");
+        svg.setAttribute("viewBox", outline.view);
+        var flip = svgEl("g");
+        flip.setAttribute("transform", "scale(1 -1)");
+        var host = flip;
+        var scale = item.pct > 0 && item.pct < 100 ? item.pct / 100 : (item.pct === 0 ? 0 : 1);
+        if (scale !== 1) {
+          host = svgEl("g");
+          host.setAttribute("transform", "translate(" + outline.cx + " " + outline.cy + ") scale(" + scale + ") translate(" + (-outline.cx) + " " + (-outline.cy) + ")");
+          flip.appendChild(host);
+        }
+        var path = svgEl("path");
+        path.setAttribute("d", outline.d);
+        path.setAttribute("fill", "currentColor");
+        host.appendChild(path);
+        svg.appendChild(flip);
+        load.appendChild(svg);
+      }
+      var name = document.createElement("input");
+      name.className = "preset-name";
+      name.type = "text";
+      name.maxLength = 32;
+      name.value = item.name;
+      name.setAttribute("data-preset-name", String(index));
+      name.setAttribute("aria-label", "Name preset " + item.name);
+      name.setAttribute("autocomplete", "off");
+      name.setAttribute("spellcheck", "false");
+      row.appendChild(load);
+      row.appendChild(name);
+      if (item.pct != null && Number.isFinite(item.pct)) {
+        var pct = document.createElement("span");
+        pct.className = "preset-pct";
+        pct.textContent = trimNum(item.pct) + "%";
+        row.appendChild(pct);
+      }
+      var drop = document.createElement("button");
+      drop.type = "button";
+      drop.className = "preset-drop";
+      drop.setAttribute("data-preset-drop", String(index));
+      drop.setAttribute("aria-label", "Remove preset " + item.name);
+      drop.textContent = "×";
+      row.appendChild(drop);
+      list.appendChild(row);
+    });
+  }
+
+  function savePreset() {
+    var records = shapesToSave();
+    if (!records.length) return;
+    var list = loadPresets();
+    var given = cleanPresetName(document.getElementById("preset-name-input").value);
+    records.forEach(function (record, index) {
+      var outline = shapeOutline(record.g);
+      if (!outline) return;
+      var name = given;
+      if (!name) name = presetName(list);
+      else if (records.length > 1 && index > 0) name = given + " " + (index + 1);
+      list.push({
+        name: name,
+        spec: copySpec(record.spec),
+        pct: record.pct != null && Number.isFinite(record.pct) ? record.pct : null,
+        d: outline.d,
+        view: outline.view,
+        cx: outline.cx,
+        cy: outline.cy
+      });
+    });
+    storePresets(list);
+    document.getElementById("preset-name-input").value = "";
+    renderPresets();
+  }
+
+  function onPresetRename(event) {
+    var input = event.target.closest("[data-preset-name]");
+    if (!input) return;
+    var list = loadPresets();
+    var index = parseInt(input.getAttribute("data-preset-name"), 10);
+    var item = list[index];
+    if (!item) return;
+    var name = cleanPresetName(input.value);
+    if (!name) name = item.name;
+    item.name = name;
+    storePresets(list);
+    renderPresets();
+  }
+
+  function writeParam(id, value) {
+    var item = paramByKey(id);
+    var digits = item ? item.digits : 1;
+    var shown = format(value, digits);
+    var node = document.getElementById(id);
+    if (node) node.value = shown;
+    last[id] = parseFloat(shown);
+    if (ranges[id]) {
+      fitRange(ranges[id], last[id]);
+      var slider = document.getElementById(ranges[id]);
+      if (slider) slider.value = shown;
+    }
+  }
+
+  function applyPreset(index) {
+    var item = loadPresets()[index];
+    if (!item || !item.spec) return;
+    PARAMS.forEach(function (param) {
+      if (Number.isFinite(item.spec[param.key])) writeParam(param.key, item.spec[param.key]);
+    });
+    ["r2", "r3"].forEach(function (key) {
+      var box = document.getElementById(key + "-on");
+      if (box) box.checked = !!item.spec[key + "On"];
+      syncRadiusToggle(key, false);
+    });
+    PARAMS.forEach(function (param) {
+      if (locks[param.key]) setLocked(param.key, false, true);
+    });
+    var fold = document.querySelector('.panel[aria-label="Controls"] .param-fold');
+    if (fold) fold.open = true;
+    presetHold = item.pct != null && Number.isFinite(item.pct) ? item.pct : null;
+    interpolateOn = false;
+    betweenOn = false;
+    posterOn = false;
+    setMode("grid");
+    var panel = document.querySelector('.panel[aria-label="Controls"]');
+    if (panel) panel.scrollTop = 0;
+  }
+
+  function onPresetClick(event) {
+    var load = event.target.closest("[data-preset]");
+    if (load) {
+      applyPreset(parseInt(load.getAttribute("data-preset"), 10));
+      return;
+    }
+    var drop = event.target.closest("[data-preset-drop]");
+    if (!drop) return;
+    var list = loadPresets();
+    list.splice(parseInt(drop.getAttribute("data-preset-drop"), 10), 1);
+    storePresets(list);
+    renderPresets();
+  }
+
+  function shapeData(spec, pct) {
+    var data = {};
+    PARAMS.forEach(function (item) {
+      data[item.key] = spec[item.key];
+    });
+    data.r2On = !!spec.r2On;
+    data.r3On = !!spec.r3On;
+    data.spread = spec.spread;
+    if (pct != null && Number.isFinite(pct)) data.size = pct;
+    return JSON.stringify(data, null, 2) + "\n";
+  }
+
+  function downloadShape(spec, ext, body, type, pct) {
+    download(shapeFileName(spec, ext, pct), body, type);
+    var sidecar = shapeData(spec, pct);
+    var sidecarName = shapeFileName(spec, "json", pct);
+    setTimeout(function () {
+      download(sidecarName, sidecar, "application/json");
+    }, 400);
+  }
+
+  function shapeFileName(spec, ext, pct) {
+    var bits = ["y"];
+    PARAMS.forEach(function (item) {
+      if (item.key === "r2" && !spec.r2On) {
+        bits.push("r2-off");
+        return;
+      }
+      if (item.key === "r3" && !spec.r3On) {
+        bits.push("r3-off");
+        return;
+      }
+      bits.push(item.key + "-" + trimNum(spec[item.key]));
+    });
+    if (pct != null && Number.isFinite(pct)) bits.push("size-" + trimNum(pct));
+    return bits.join("-") + "." + ext;
+  }
+
+  function nextExportMark() {
+    var n = 1;
+    try {
+      var stored = parseInt(localStorage.getItem("y-grid-export"), 10);
+      if (stored > 0) n = stored;
+    } catch (err) {}
+    try { localStorage.setItem("y-grid-export", String(n + 1)); } catch (err) {}
+    var text = String(n);
+    while (text.length < 3) text = "0" + text;
+    return text;
+  }
+
+  function sheetFileName(kind, ext) {
+    return "y-" + kind + "-" + nextExportMark() + "." + ext;
+  }
+
+  function exportPosterSvg() {
+    var doc = blankSvg(POSTER_W, POSTER_H);
+    doc.setAttribute("width", "100cm");
+    doc.setAttribute("height", "70cm");
+    paintPoster(svgPainter(doc, false), sheetMetrics(params()));
+    download(sheetFileName("100x70", "svg"), serialize(doc), "image/svg+xml");
+  }
+
+  function exportPosterEps() {
+    download(sheetFileName("100x70", "eps"), posterEps(), "application/postscript");
+  }
+
+  function exportViewSvg() {
+    if (mode === "sheet") {
+      var metrics = sheetMetrics(params());
+      var doc = blankSvg(PAGE_W, PAGE_H);
+      paintSheet(svgPainter(doc), pageIndex(), metrics);
+      download(sheetFileName("sheet-p" + (pageIndex() + 1), "svg"), serialize(doc), "image/svg+xml");
+      return;
+    }
+    downloadShape(params(), "svg", constructionSvg(shapeOnly), "image/svg+xml");
+  }
+
+  function exportViewPdf() {
+    if (mode === "sheet") {
+      var sheet = sheetMetrics(params());
+      download(sheetFileName("sheet-p" + (pageIndex() + 1), "pdf"), buildPdf([sheetPage(pageIndex(), sheet)]), "application/pdf");
+      return;
+    }
+    downloadShape(params(), "pdf", buildPdf([constructionPage()]), "application/pdf");
+  }
+
+  function exportInterpolatePdf() {
+    sheetMetrics(params());
+    download(sheetFileName("interpolate", "pdf"), buildPdf([interpolatePage()]), "application/pdf");
+  }
+
+  function exportAllPdf() {
+    var metrics = sheetMetrics(params());
+    var pages = [];
+    for (var i = 0; i < metrics.pages.length; i++) pages.push(sheetPage(i, metrics));
+    download(sheetFileName("sheet", "pdf"), buildPdf(pages), "application/pdf");
+  }
+
+  function exportPickedSvg() {
+    var records = picked.slice().sort(function (a, b) { return a - b; }).map(shapeRecord).filter(Boolean);
+    if (!records.length) return;
+    if (records.length === 1) {
+      downloadShape(records[0].spec, "svg", glyphSvg(records[0]), "image/svg+xml", records[0].pct);
+      return;
+    }
+    download(sheetFileName("selected", "svg"), contactSvg(records), "image/svg+xml");
+  }
+
+  function exportPickedPdf() {
+    var records = picked.slice().sort(function (a, b) { return a - b; }).map(shapeRecord).filter(Boolean);
+    if (!records.length) return;
+    if (records.length === 1) {
+      downloadShape(records[0].spec, "pdf", buildPdf(records.map(glyphPage)), "application/pdf", records[0].pct);
+      return;
+    }
+    download(sheetFileName("selected", "pdf"), buildPdf(records.map(glyphPage)), "application/pdf");
+  }
+
+  function constructionSvg(black) {
+    var g = geometry(params()) || lastGood;
+    var box = frameOf(g);
+    var doc = blankSvg(box.w, box.h);
+    doc.setAttribute("viewBox", box.view);
+    var parts = box.view.split(" ");
+    var ground = svgEl("rect");
+    ground.setAttribute("x", parts[0]);
+    ground.setAttribute("y", parts[1]);
+    ground.setAttribute("width", parts[2]);
+    ground.setAttribute("height", parts[3]);
+    ground.setAttribute("fill", PAPER);
+    doc.appendChild(ground);
+    var root = svgEl("g");
+    root.setAttribute("transform", "scale(1 -1)");
+    doc.appendChild(root);
+    paintConstruction(svgPainter(root), g, { hair: false, shapeBlack: black });
+    return serialize(doc);
+  }
+
+  function glyphSvg(record) {
+    var b = bounds(record.g.samples || record.g.poly);
+    var pad = Math.max(b.maxX - b.minX, b.maxY - b.minY) * 0.12;
+    var x = b.minX - pad;
+    var y = -(b.maxY + pad);
+    var w = b.maxX - b.minX + pad * 2;
+    var h = b.maxY - b.minY + pad * 2;
+    var doc = blankSvg(w, h);
+    doc.setAttribute("viewBox", round(x) + " " + round(y) + " " + round(w) + " " + round(h));
+    var root = svgEl("g");
+    root.setAttribute("transform", "scale(1 -1)");
+    doc.appendChild(root);
+    svgPainter(root).fill(record.g.shape || record.g.poly, INK);
+    return serialize(doc);
+  }
+
+  function contactSvg(records) {
+    var cell = 320;
+    var gap = 28;
+    var cols = Math.min(5, records.length);
+    var rows = Math.ceil(records.length / cols);
+    var w = cols * cell + (cols + 1) * gap;
+    var h = rows * cell + (rows + 1) * gap;
+    var doc = blankSvg(w, h);
+    var painter = svgPainter(doc);
+    painter.rect(0, 0, w, h, PAPER);
+    records.forEach(function (record, i) {
+      var col = i % cols;
+      var row = Math.floor(i / cols);
+      var x = gap + col * (cell + gap);
+      var y = gap + row * (cell + gap);
+      var b = bounds(record.g.samples || record.g.poly);
+      var scale = Math.min((cell * 0.78) / (b.maxX - b.minX), (cell * 0.7) / (b.maxY - b.minY));
+      painter.glyph(record.g.shape || record.g.poly, x + cell / 2, y + cell / 2 + 8, scale, (b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2);
+      painter.text(pad(record.n), x, y + 14, 12);
+    });
+    return serialize(doc);
+  }
+
+  function constructionPage() {
+    var g = geometry(params()) || lastGood;
+    var black = shapeOnly;
+    var pts = (g.samples || g.poly).slice();
+    if (!black) pts = pts.concat(g.guidePts);
+    var b = bounds(pts);
+    var span = Math.max(b.maxX - b.minX, b.maxY - b.minY, 1);
+    var pad = span * 0.1;
+    var w = b.maxX - b.minX + pad * 2;
+    var h = b.maxY - b.minY + pad * 2;
+    var page = pdfPage(w, h);
+    page.ops.push(pdfColor(PAPER) + " rg");
+    page.ops.push("0 0 " + fmt(w) + " " + fmt(h) + " re f");
+    page.ops.push("q 1 0 0 1 " + fmt(pad - b.minX) + " " + fmt(pad - b.minY) + " cm");
+    paintConstruction(page, g, { hair: false, shapeBlack: black });
+    page.ops.push("Q");
+    return { width: w, height: h, stream: page.ops.join("\n") };
+  }
+
+  function interpolatePage() {
+    var page = pdfPage(PAGE_W, PAGE_H);
+    page.ops.push("q 1 0 0 -1 0 " + fmt(PAGE_H) + " cm");
+    paintInterpolate(page);
+    page.ops.push("Q");
+    return { width: PAGE_W, height: PAGE_H, stream: page.ops.join("\n") };
+  }
+
+  function sheetPage(index, metrics) {
+    metrics = metrics || sheetMetrics(params());
+    var page = pdfPage(PAGE_W, PAGE_H);
+    page.ops.push("q 1 0 0 -1 0 " + fmt(PAGE_H) + " cm");
+    paintSheet(page, index, metrics);
+    page.ops.push("Q");
+    return { width: PAGE_W, height: PAGE_H, stream: page.ops.join("\n") };
+  }
+
+  function glyphPage(record) {
+    var w = 420 * MM;
+    var h = 297 * MM;
+    var page = pdfPage(w, h);
+    page.ops.push(pdfColor(PAPER) + " rg");
+    page.ops.push("0 0 " + fmt(w) + " " + fmt(h) + " re f");
+    var b = bounds(record.g.samples || record.g.poly);
+    var scale = Math.min((w * 0.7) / (b.maxX - b.minX), (h * 0.62) / (b.maxY - b.minY));
+    page.ops.push("q 1 0 0 -1 0 " + fmt(h) + " cm");
+    page.text(
+      pad(record.n) + "    " + specText(record.spec),
+      MARGIN,
+      MARGIN + 12,
+      11
+    );
+    page.glyph(
+      record.g.shape || record.g.poly,
+      w / 2,
+      h / 2 + 10,
+      scale,
+      (b.minX + b.maxX) / 2,
+      (b.minY + b.maxY) / 2
+    );
+    page.ops.push("Q");
+    return { width: w, height: h, stream: page.ops.join("\n") };
+  }
+
+  function svgPainter(parent, hits) {
+    if (hits == null) hits = true;
+    return {
+      fill: function (pts, color) { parent.appendChild(polyEl(pts, color, null, 0, null)); },
+      stroke: function (pts, color, width) { parent.appendChild(polyEl(pts, "none", color, width, null, true)); },
+      line: function (a, b, color, width, dash) {
+        var node = svgEl("line");
+        node.setAttribute("x1", a.x);
+        node.setAttribute("y1", a.y);
+        node.setAttribute("x2", b.x);
+        node.setAttribute("y2", b.y);
+        node.setAttribute("stroke", color);
+        node.setAttribute("stroke-width", width);
+        node.setAttribute("fill", "none");
+        node.setAttribute("stroke-linecap", "round");
+        if (dash) node.setAttribute("stroke-dasharray", dash.join(" "));
+        parent.appendChild(node);
+      },
+      circle: function (c, r, color, width, dash) {
+        var node = svgEl("circle");
+        node.setAttribute("cx", c.x);
+        node.setAttribute("cy", c.y);
+        node.setAttribute("r", r);
+        node.setAttribute("fill", "none");
+        node.setAttribute("stroke", color);
+        node.setAttribute("stroke-width", width);
+        node.setAttribute("stroke-linecap", "round");
+        if (dash) node.setAttribute("stroke-dasharray", dash.join(" "));
+        parent.appendChild(node);
+      },
+      rect: function (x, y, w, h, color) {
+        var node = svgEl("rect");
+        node.setAttribute("x", x);
+        node.setAttribute("y", y);
+        node.setAttribute("width", w);
+        node.setAttribute("height", h);
+        node.setAttribute("fill", color);
+        parent.appendChild(node);
+      },
+      text: function (string, x, y, size, anchor) {
+        var node = svgEl("text");
+        node.setAttribute("x", x);
+        node.setAttribute("y", y);
+        node.setAttribute("fill", INK);
+        node.setAttribute("font-family", "IBM Plex Mono, ui-monospace, monospace");
+        node.setAttribute("font-size", size);
+        if (anchor) node.setAttribute("text-anchor", anchor);
+        node.textContent = string;
+        parent.appendChild(node);
+      },
+      cell: function (x, y, w, h, n, on, isActive) {
+        if (!hits) return;
+        var hit = svgEl("rect");
+        hit.setAttribute("x", x);
+        hit.setAttribute("y", y);
+        hit.setAttribute("width", w);
+        hit.setAttribute("height", h);
+        hit.setAttribute("fill", "transparent");
+        hit.setAttribute("data-shape", String(n));
+        hit.setAttribute("stroke", on ? INK : "none");
+        hit.setAttribute("stroke-width", isActive ? 1.6 : 0.8);
+        hit.setAttribute("vector-effect", "non-scaling-stroke");
+        parent.appendChild(hit);
+      },
+      frame: function (x, y, w, h) {
+        var node = svgEl("rect");
+        node.setAttribute("x", x);
+        node.setAttribute("y", y);
+        node.setAttribute("width", w);
+        node.setAttribute("height", h);
+        node.setAttribute("fill", "none");
+        node.setAttribute("stroke", INK);
+        node.setAttribute("stroke-width", 0.9);
+        node.setAttribute("data-center", "1");
+        parent.appendChild(node);
+      },
+      hotspot: function (x, y, w, h) {
+        var node = svgEl("rect");
+        node.setAttribute("x", x);
+        node.setAttribute("y", y);
+        node.setAttribute("width", w);
+        node.setAttribute("height", h);
+        node.setAttribute("fill", "transparent");
+        node.setAttribute("stroke", "none");
+        node.setAttribute("data-page-next", "1");
+        parent.appendChild(node);
+      },
+      glyph: function (pts, cx, cy, scale, ox, oy) {
+        var g = svgEl("g");
+        g.setAttribute("transform", "translate(" + cx + " " + cy + ") scale(" + scale + " -" + scale + ") translate(" + (-ox) + " " + (-oy) + ")");
+        g.appendChild(polyEl(pts, INK, null, 0, null));
+        parent.appendChild(g);
+      }
+    };
+  }
+
+  function pdfPage(w, h) {
+    var page = {
+      w: w,
+      h: h,
+      ops: [],
+      fill: function (pts, color) {
+        this.ops.push(pdfColor(color) + " rg");
+        this.ops.push(pdfPath(pts) + " f");
+      },
+      stroke: function (pts, color, width) {
+        this.ops.push(pdfColor(color) + " RG");
+        this.ops.push(fmt(width) + " w");
+        this.ops.push("[] 0 d");
+        this.ops.push(pdfPath(pts, true) + " S");
+      },
+      line: function (a, b, color, width, dash) {
+        this.ops.push(pdfColor(color) + " RG");
+        this.ops.push(fmt(width) + " w");
+        this.ops.push(dash ? "[" + dash.map(fmt).join(" ") + "] 0 d" : "[] 0 d");
+        this.ops.push(fmt(a.x) + " " + fmt(a.y) + " m " + fmt(b.x) + " " + fmt(b.y) + " l S");
+      },
+      circle: function (c, r, color, width, dash) {
+        this.ops.push(pdfColor(color) + " RG");
+        this.ops.push(fmt(width) + " w");
+        this.ops.push(dash ? "[" + dash.map(fmt).join(" ") + "] 0 d" : "[] 0 d");
+        var k = 0.551784;
+        this.ops.push([
+          fmt(c.x + r) + " " + fmt(c.y) + " m",
+          fmt(c.x + r) + " " + fmt(c.y + r * k) + " " + fmt(c.x + r * k) + " " + fmt(c.y + r) + " " + fmt(c.x) + " " + fmt(c.y + r) + " c",
+          fmt(c.x - r * k) + " " + fmt(c.y + r) + " " + fmt(c.x - r) + " " + fmt(c.y + r * k) + " " + fmt(c.x - r) + " " + fmt(c.y) + " c",
+          fmt(c.x - r) + " " + fmt(c.y - r * k) + " " + fmt(c.x - r * k) + " " + fmt(c.y - r) + " " + fmt(c.x) + " " + fmt(c.y - r) + " c",
+          fmt(c.x + r * k) + " " + fmt(c.y - r) + " " + fmt(c.x + r) + " " + fmt(c.y - r * k) + " " + fmt(c.x + r) + " " + fmt(c.y) + " c",
+          "S"
+        ].join("\n"));
+      },
+      rect: function (x, y, rw, rh, color) {
+        this.ops.push(pdfColor(color) + " rg");
+        this.ops.push(fmt(x) + " " + fmt(y) + " " + fmt(rw) + " " + fmt(rh) + " re f");
+      },
+      text: function (string, x, y, size, anchor) {
+        var dx = anchor === "end" ? -String(string).length * size * 0.6 : 0;
+        this.ops.push("q 1 0 0 -1 " + fmt(x + dx) + " " + fmt(y) + " cm BT /F1 " + fmt(size) + " Tf " + pdfColor(INK) + " rg (" + pdfEscape(string) + ") Tj ET Q");
+      },
+      cell: function () {},
+      frame: function (x, y, w, h) {
+        this.ops.push(pdfColor(INK) + " RG");
+        this.ops.push("0.9 w");
+        this.ops.push("[] 0 d");
+        this.ops.push(fmt(x) + " " + fmt(y) + " " + fmt(w) + " " + fmt(h) + " re S");
+      },
+      glyph: function (pts, cx, cy, scale, ox, oy) {
+        this.ops.push("q");
+        this.ops.push("1 0 0 1 " + fmt(cx) + " " + fmt(cy) + " cm");
+        this.ops.push(fmt(scale) + " 0 0 " + fmt(-scale) + " 0 0 cm");
+        this.ops.push("1 0 0 1 " + fmt(-ox) + " " + fmt(-oy) + " cm");
+        this.ops.push(pdfColor(INK) + " rg");
+        this.ops.push(pdfPath(pts) + " f");
+        this.ops.push("Q");
+      }
+    };
+    return page;
+  }
+
+  function buildPdf(pages) {
+    var chunks = ["%PDF-1.4\n"];
+    var pos = chunks[0].length;
+    var offsets = [];
+    function add(body) {
+      offsets.push(pos);
+      var block = (offsets.length) + " 0 obj\n" + body + "\nendobj\n";
+      chunks.push(block);
+      pos += block.length;
+    }
+    add("<< /Type /Catalog /Pages 2 0 R >>");
+    add("<< /Type /Pages /Count " + pages.length + " /Kids [" + pages.map(function (_, i) {
+      return (5 + i * 2) + " 0 R";
+    }).join(" ") + "] >>");
+    add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>");
+    pages.forEach(function (page) {
+      add("<< /Length " + page.stream.length + " >>\nstream\n" + page.stream + "\nendstream");
+      add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + fmt(page.width) + " " + fmt(page.height) + "] /Contents " + offsets.length + " 0 R /Resources << /Font << /F1 3 0 R >> >> >>");
+    });
+    var xrefAt = pos;
+    var xref = "xref\n0 " + (offsets.length + 1) + "\n0000000000 65535 f \n";
+    offsets.forEach(function (offset) {
+      xref += String(offset).padStart(10, "0") + " 00000 n \n";
+    });
+    xref += "trailer\n<< /Size " + (offsets.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefAt + "\n%%EOF";
+    chunks.push(xref);
+    return chunks.join("");
+  }
+
+  function blankSvg(w, h) {
+    var doc = svgEl("svg");
+    doc.setAttribute("xmlns", NS);
+    doc.setAttribute("viewBox", "0 0 " + round(w) + " " + round(h));
+    doc.setAttribute("width", round(w));
+    doc.setAttribute("height", round(h));
+    return doc;
+  }
+
+  function polyEl(pts, fill, stroke, width, dash, open) {
+    var node = svgEl("path");
+    node.setAttribute("d", pathData(pts, open));
+    node.setAttribute("fill", fill || "none");
+    if (stroke) {
+      node.setAttribute("stroke", stroke);
+      node.setAttribute("stroke-width", width);
+      node.setAttribute("stroke-linecap", "round");
+      node.setAttribute("stroke-linejoin", "round");
+      if (dash) node.setAttribute("stroke-dasharray", dash.join(" "));
+    }
+    return node;
+  }
+
+  function pathData(pts, open) {
+    var body;
+    if (pts.length && pts[0].t) {
+      body = pts.map(function (c) {
+        if (c.t === "C") return "C" + round(c.x1) + " " + round(c.y1) + " " + round(c.x2) + " " + round(c.y2) + " " + round(c.x) + " " + round(c.y);
+        return c.t + round(c.x) + " " + round(c.y);
+      }).join(" ");
+    } else {
+      body = pts.map(function (p, i) {
+        return (i ? "L" : "M") + round(p.x) + " " + round(p.y);
+      }).join(" ");
+    }
+    return body + (open ? "" : " Z");
+  }
+
+  function psPath(pts, open) {
+    var body;
+    if (pts.length && pts[0].t) {
+      body = pts.map(function (c) {
+        if (c.t === "M") return fmt(c.x) + " " + fmt(c.y) + " moveto";
+        if (c.t === "L") return fmt(c.x) + " " + fmt(c.y) + " lineto";
+        return fmt(c.x1) + " " + fmt(c.y1) + " " + fmt(c.x2) + " " + fmt(c.y2) + " " + fmt(c.x) + " " + fmt(c.y) + " curveto";
+      }).join("\n");
+    } else {
+      body = pts.map(function (p, i) {
+        return fmt(p.x) + " " + fmt(p.y) + (i ? " lineto" : " moveto");
+      }).join("\n");
+    }
+    return body + (open ? "" : "\nclosepath");
+  }
+
+  function epsPage() {
+    return {
+      ops: [],
+      rect: function (x, y, w, h, color) {
+        this.ops.push("gsave " + pdfColor(color) + " setrgbcolor " + fmt(x) + " " + fmt(y) + " " + fmt(w) + " " + fmt(h) + " rectfill grestore");
+      },
+      text: function (string, x, y, size, anchor) {
+        var dx = anchor === "end" ? -String(string).length * size * 0.6 : 0;
+        this.ops.push("gsave [1 0 0 -1 " + fmt(x + dx) + " " + fmt(y) + "] concat /Courier findfont " + fmt(size) + " scalefont setfont " + pdfColor(INK) + " setrgbcolor 0 0 moveto (" + pdfEscape(string) + ") show grestore");
+      },
+      cell: function () {},
+      frame: function (x, y, w, h) {
+        this.ops.push("gsave " + pdfColor(INK) + " setrgbcolor 0.9 setlinewidth " + fmt(x) + " " + fmt(y) + " " + fmt(w) + " " + fmt(h) + " rectstroke grestore");
+      },
+      glyph: function (pts, cx, cy, scale, ox, oy) {
+        this.ops.push("gsave");
+        this.ops.push("[" + fmt(scale) + " 0 0 " + fmt(-scale) + " " + fmt(cx) + " " + fmt(cy) + "] concat");
+        this.ops.push("[1 0 0 1 " + fmt(-ox) + " " + fmt(-oy) + "] concat");
+        this.ops.push(pdfColor(INK) + " setrgbcolor");
+        this.ops.push(psPath(pts) + " fill");
+        this.ops.push("grestore");
+      }
+    };
+  }
+
+  function posterEps() {
+    var page = epsPage();
+    page.ops.push("gsave");
+    page.ops.push("[1 0 0 -1 0 " + fmt(POSTER_H) + "] concat");
+    paintPoster(page, sheetMetrics(params()));
+    page.ops.push("grestore");
+    return [
+      "%!PS-Adobe-3.0 EPSF-3.0",
+      "%%BoundingBox: 0 0 " + Math.ceil(POSTER_W) + " " + Math.ceil(POSTER_H),
+      "%%HiResBoundingBox: 0 0 " + fmt(POSTER_W) + " " + fmt(POSTER_H),
+      "%%Title: Y GRID 100cm x 70cm",
+      "%%Creator: Y GRID",
+      "%%LanguageLevel: 2",
+      "%%EndComments",
+      page.ops.join("\n"),
+      "%%EOF",
+      ""
+    ].join("\n");
+  }
+
+  function pdfPath(pts, open) {
+    var body;
+    if (pts.length && pts[0].t) {
+      body = pts.map(function (c) {
+        if (c.t === "M") return fmt(c.x) + " " + fmt(c.y) + " m";
+        if (c.t === "L") return fmt(c.x) + " " + fmt(c.y) + " l";
+        return fmt(c.x1) + " " + fmt(c.y1) + " " + fmt(c.x2) + " " + fmt(c.y2) + " " + fmt(c.x) + " " + fmt(c.y) + " c";
+      }).join(" ");
+    } else {
+      body = pts.map(function (p, i) {
+        return fmt(p.x) + " " + fmt(p.y) + (i ? " l" : " m");
+      }).join(" ");
+    }
+    return body + (open ? "" : " h");
+  }
+
+  function svgEl(name) {
+    return document.createElementNS(NS, name);
+  }
+
+  function polar(angle, radius) {
+    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
+  }
+
+  function lineThrough(point, angle) {
+    return { p: point, d: { x: Math.cos(angle), y: Math.sin(angle) } };
+  }
+
+  function intersect(a, b) {
+    var det = a.d.x * b.d.y - a.d.y * b.d.x;
+    if (Math.abs(det) < 1e-9) return null;
+    var t = ((b.p.x - a.p.x) * b.d.y - (b.p.y - a.p.y) * b.d.x) / det;
+    return { x: a.p.x + a.d.x * t, y: a.p.y + a.d.y * t };
+  }
+
+  function extend(a, b, portion) {
+    var dx = b.x - a.x;
+    var dy = b.y - a.y;
+    var len = Math.hypot(dx, dy) || 1;
+    var extra = len * portion;
+    return [
+      { x: a.x - dx / len * extra, y: a.y - dy / len * extra },
+      { x: b.x + dx / len * extra, y: b.y + dy / len * extra }
+    ];
+  }
+
+  function bounds(pts) {
+    var minX = Infinity;
+    var maxX = -Infinity;
+    var minY = Infinity;
+    var maxY = -Infinity;
+    pts.forEach(function (p) {
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    });
+    return { minX: minX, maxX: maxX, minY: minY, maxY: maxY };
+  }
+
+  function serialize(svg) {
+    if (!svg.getAttribute("xmlns")) svg.setAttribute("xmlns", NS);
+    return '<?xml version="1.0" encoding="UTF-8"?>' + new XMLSerializer().serializeToString(svg);
+  }
+
+  function download(filename, text, type) {
+    var blob = new Blob([text], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function pdfColor(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    return fmt((n >> 16) / 255) + " " + fmt(((n >> 8) & 255) / 255) + " " + fmt((n & 255) / 255);
+  }
+
+  function pdfEscape(string) {
+    return String(string).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  }
+
+  function clamp(value, lo, hi) {
+    return Math.min(hi, Math.max(lo, value));
+  }
+
+  function round(n) {
+    return Math.round(n * 1000) / 1000;
+  }
+
+  function fmt(n) {
+    return String(Math.round(n * 1000) / 1000);
+  }
+
+  function format(n, digits) {
+    return n.toFixed(digits);
+  }
+
+  function pad(n) {
+    n = String(n);
+    while (n.length < 3) n = "0" + n;
+    return n;
+  }
+})();
+</script>
+</body>
+</html>

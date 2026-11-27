@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Type Lab</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <header class="sidebar__header">
+          <h1>Type Lab</h1>
+          <p class="sidebar__tagline">Draw strokes. Toggle modulators to texture the ink.</p>
+        </header>
+
+        <section class="panel">
+          <h2>Brush</h2>
+          <label class="control">
+            <span>Size</span>
+            <input type="range" id="brush-size" min="8" max="120" value="36" />
+            <output id="brush-size-value">36</output>
+          </label>
+          <label class="control">
+            <span>Thinning</span>
+            <input type="range" id="brush-thinning" min="0" max="100" value="50" />
+            <output id="brush-thinning-value">0.50</output>
+          </label>
+        </section>
+
+        <section class="panel">
+          <h2>Distortion</h2>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-glitch" />
+              <span>Glitch</span>
+            </label>
+            <label class="control">
+              <span>Amount</span>
+              <input type="range" id="glitch-amount" min="0" max="100" value="25" />
+              <output id="glitch-amount-value">0.25</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-warp" />
+              <span>Domain warp</span>
+            </label>
+            <label class="control">
+              <span>Amount</span>
+              <input type="range" id="warp-amount" min="0" max="100" value="35" />
+              <output id="warp-amount-value">0.35</output>
+            </label>
+            <label class="control">
+              <span>Scale</span>
+              <input type="range" id="warp-scale" min="1" max="30" value="8" />
+              <output id="warp-scale-value">8</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-ripple" />
+              <span>Ripple</span>
+            </label>
+            <label class="control">
+              <span>Amount</span>
+              <input type="range" id="ripple-amount" min="0" max="100" value="30" />
+              <output id="ripple-amount-value">0.30</output>
+            </label>
+            <label class="control">
+              <span>Scale</span>
+              <input type="range" id="ripple-scale" min="1" max="20" value="6" />
+              <output id="ripple-scale-value">6</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-swirl" />
+              <span>Swirl</span>
+            </label>
+            <label class="control">
+              <span>Amount</span>
+              <input type="range" id="swirl-amount" min="0" max="100" value="40" />
+              <output id="swirl-amount-value">0.40</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-pixelate" />
+              <span>Pixelate</span>
+            </label>
+            <label class="control">
+              <span>Amount</span>
+              <input type="range" id="pixelate-amount" min="0" max="100" value="35" />
+              <output id="pixelate-amount-value">0.35</output>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Noise</h2>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-flow" checked />
+              <span>Flow lines</span>
+            </label>
+            <label class="control">
+              <span>Scale</span>
+              <input type="range" id="flow-scale" min="1" max="40" value="12" />
+              <output id="flow-scale-value">12</output>
+            </label>
+            <label class="control">
+              <span>Density</span>
+              <input type="range" id="flow-density" min="0" max="100" value="65" />
+              <output id="flow-density-value">0.65</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-grain" />
+              <span>Film grain</span>
+            </label>
+            <label class="control">
+              <span>Amount</span>
+              <input type="range" id="grain-amount" min="0" max="100" value="45" />
+              <output id="grain-amount-value">0.45</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-cellular" />
+              <span>Cellular</span>
+            </label>
+            <label class="control">
+              <span>Scale</span>
+              <input type="range" id="cellular-scale" min="1" max="30" value="10" />
+              <output id="cellular-scale-value">10</output>
+            </label>
+            <label class="control">
+              <span>Strength</span>
+              <input type="range" id="cellular-strength" min="0" max="100" value="55" />
+              <output id="cellular-strength-value">0.55</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-turbulence" />
+              <span>Turbulence</span>
+            </label>
+            <label class="control">
+              <span>Amount</span>
+              <input type="range" id="turbulence-amount" min="0" max="100" value="40" />
+              <output id="turbulence-amount-value">0.40</output>
+            </label>
+            <label class="control">
+              <span>Scale</span>
+              <input type="range" id="turbulence-scale" min="1" max="20" value="6" />
+              <output id="turbulence-scale-value">6</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-speckle" />
+              <span>Speckle</span>
+            </label>
+            <label class="control">
+              <span>Amount</span>
+              <input type="range" id="speckle-amount" min="0" max="100" value="50" />
+              <output id="speckle-amount-value">0.50</output>
+            </label>
+            <label class="control">
+              <span>Scale</span>
+              <input type="range" id="speckle-scale" min="2" max="20" value="12" />
+              <output id="speckle-scale-value">1.2</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-dither" checked />
+              <span>Dither</span>
+            </label>
+            <label class="control">
+              <span>Strength</span>
+              <input type="range" id="dither-strength" min="0" max="100" value="55" />
+              <output id="dither-strength-value">0.55</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-edge" checked />
+              <span>Edge noise</span>
+            </label>
+            <label class="control">
+              <span>Amount</span>
+              <input type="range" id="edge-amount" min="0" max="100" value="35" />
+              <output id="edge-amount-value">0.35</output>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Mask</h2>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-erode" />
+              <span>Erode</span>
+            </label>
+            <label class="control">
+              <span>Amount</span>
+              <input type="range" id="erode-amount" min="0" max="100" value="35" />
+              <output id="erode-amount-value">0.35</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-dilate" />
+              <span>Dilate</span>
+            </label>
+            <label class="control">
+              <span>Amount</span>
+              <input type="range" id="dilate-amount" min="0" max="100" value="35" />
+              <output id="dilate-amount-value">0.35</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-feather" />
+              <span>Feather</span>
+            </label>
+            <label class="control">
+              <span>Amount</span>
+              <input type="range" id="feather-amount" min="0" max="100" value="40" />
+              <output id="feather-amount-value">0.40</output>
+            </label>
+          </div>
+
+          <div class="mod-group">
+            <label class="control control--toggle">
+              <input type="checkbox" id="mod-threshold" />
+              <span>Threshold</span>
+            </label>
+            <label class="control">
+              <span>Cutoff</span>
+              <input type="range" id="threshold-amount" min="0" max="100" value="50" />
+              <output id="threshold-amount-value">0.50</output>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Color</h2>
+          <label class="control control--color">
+            <span>Ink</span>
+            <input type="color" id="ink-color" value="#000000" />
+          </label>
+          <label class="control control--color">
+            <span>Paper</span>
+            <input type="color" id="paper-color" value="#ffffff" />
+          </label>
+          <label class="control control--toggle">
+            <input type="checkbox" id="mod-invert" />
+            <span>Invert</span>
+          </label>
+        </section>
+
+        <section class="panel">
+          <h2>Canvas</h2>
+          <div class="button-row">
+            <button type="button" id="btn-undo">Undo</button>
+            <button type="button" id="btn-clear">Clear</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Export</h2>
+          <label class="control">
+            <span>Width (px)</span>
+            <input type="number" id="export-width" min="512" max="16384" step="256" value="4096" />
+          </label>
+          <button type="button" class="button-primary" id="btn-export">Export PNG</button>
+          <p class="hint" id="export-status">High-res re-renders all strokes at export size.</p>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <div class="canvas-frame" id="canvas-frame">
+          <canvas id="gl-canvas"></canvas>
+          <div class="canvas-hint" id="canvas-hint">Draw here</div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
