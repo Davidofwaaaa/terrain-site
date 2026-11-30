@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ page_title }}{% unless page_title contains shop.name %} — {{ shop.name }}{% endunless %}</title>
+    <meta name="theme-color" content="#000000" />
+    {{ content_for_header }}
+    <link rel="stylesheet" href="{{ 'styles.css' | asset_url }}" />
+    <script>
+      try {
+        if (sessionStorage.getItem("terrain-fade") === "1") {
+          sessionStorage.removeItem("terrain-fade");
+          document.documentElement.classList.add("enter-from-home");
+        }
+      } catch (error) {}
+    </script>
+  </head>
+  <body>
+    <a class="mark" href="{{ routes.root_url }}">
+      <img src="{{ 'mark.svg' | asset_url }}" alt="{{ shop.name }}" />
+    </a>
+    {{ content_for_layout }}
+    <script src="{{ 'cart.js' | asset_url }}"></script>
+    <script src="{{ 'transition.js' | asset_url }}"></script>
+    <script src="{{ 'lightbox.js' | asset_url }}"></script>
+  </body>
+</html>

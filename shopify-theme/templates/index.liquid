@@ -1,0 +1,27 @@
+<div class="shell">
+  <div class="intro">
+    <a class="cart" href="{{ routes.cart_url }}" data-cart-open>
+      <span>Cart</span>
+      <span data-cart-count>( 0 )</span>
+    </a>
+    <p class="blurb">
+      terrain is a studio for design and research led<br />
+      by David Rudnick, located in Ghent, Belgium.<br />
+      Since 2018.
+    </p>
+  </div>
+
+  <section class="catalog" aria-label="Publications">
+    {% assign catalog = collections["shop"] %}
+    {% if catalog.products.size > 0 %}
+      {% for product in catalog.products %}
+        {% render "catalog-item", product: product %}
+      {% endfor %}
+    {% else %}
+      {% render "catalog-item", product: all_products["tomb-index"] %}
+      {% render "catalog-item", product: all_products["scope"] %}
+      {% render "catalog-item", product: all_products["pickpocket"] %}
+      {% render "catalog-item", product: all_products["goldzone"] %}
+    {% endif %}
+  </section>
+</div>

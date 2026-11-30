@@ -1,0 +1,66 @@
+{% comment %}
+  Copy comes from the product Description field.
+  Text before a line that says Specs is the paragraph.
+  Each following line written as Label: Value becomes a specs row.
+  A line without a colon continues the previous value.
+{% endcomment %}
+{% if product.description != blank %}
+  {% capture nl %}
+{% endcapture %}
+  {% assign plain = product.description
+    | replace: '<br />', '[[BR]]'
+    | replace: '<br/>', '[[BR]]'
+    | replace: '<br>', '[[BR]]'
+    | replace: '</p>', '[[BR]]'
+    | replace: '</div>', '[[BR]]'
+    | replace: '</li>', '[[BR]]'
+    | replace: '[[BR]]', nl
+    | strip_html
+  %}
+  {% assign lines = plain | split: nl %}
+  {% assign mode = 'prose' %}
+  {% assign prose = '' %}
+  {% assign rows = '' %}
+  {% for line in lines %}
+    {% assign clean = line | strip %}
+    {% if clean == 'Specs' or clean == 'SPECS' or clean == 'specs' %}
+      {% assign mode = 'specs' %}
+    {% elsif clean != blank %}
+      {% if mode == 'prose' %}
+        {% if prose != blank %}
+          {% assign prose = prose | append: nl %}
+        {% endif %}
+        {% assign prose = prose | append: clean %}
+      {% elsif clean contains ':' %}
+        {% assign label = clean | split: ':' | first | strip %}
+        {% assign value = clean | remove_first: label | remove_first: ':' | strip %}
+        {% assign rows = rows | append: label | append: '|||' | append: value | append: '###' %}
+      {% elsif rows != blank %}
+        {% assign rows = rows
+          | append: '@@END'
+          | replace: '###@@END', nl
+          | append: clean
+          | append: '###@@END'
+          | remove: '@@END'
+        %}
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+  {% if prose != blank %}
+    <div class="description">{{ prose | newline_to_br }}</div>
+  {% endif %}
+  {% if rows != blank %}
+    <p class="specs-label">Specs</p>
+    <hr class="rule specs-rule" />
+    <dl class="specs">
+      {% assign row_list = rows | split: '###' %}
+      {% for row in row_list %}
+        {% if row != blank %}
+          {% assign pair = row | split: '|||' %}
+          <dt>{{ pair[0] }}</dt>
+          <dd>{{ pair[1] | newline_to_br }}</dd>
+        {% endif %}
+      {% endfor %}
+    </dl>
+  {% endif %}
+{% endif %}

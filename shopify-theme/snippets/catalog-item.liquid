@@ -1,0 +1,41 @@
+{% if product.id %}
+  {% assign handle = product.handle %}
+  {% assign cover = "product" %}
+  {% assign src = product.featured_image | image_url: width: 1200 %}
+  {% if handle == "tomb-index" %}
+    {% assign cover = "tomb" %}
+    {% assign src = "tomb.png" | asset_url %}
+  {% elsif handle == "scope" %}
+    {% assign cover = "scope" %}
+    {% assign src = "scope-cover.png" | asset_url %}
+  {% elsif handle == "pickpocket" %}
+    {% assign cover = "pickpocket" %}
+    {% assign src = "pickpocket.png" | asset_url %}
+  {% elsif handle == "goldzone" %}
+    {% assign cover = "goldzone" %}
+    {% assign src = "goldzone.png" | asset_url %}
+  {% endif %}
+  <article class="item">
+    <a class="cover cover--{{ cover }}" href="{{ product.url }}">
+      <span class="plate" aria-hidden="true"></span>
+      <span class="cover-frame">
+        <img src="{{ src }}" alt="{{ product.title }}" />
+      </span>
+    </a>
+    <p class="caption">
+      <span class="caption-copy">
+        <a href="{{ product.url }}">{{ product.title }}</a>
+        {% if product.available %}
+          <span class="caption-price">{{ product.price | money }}</span>
+        {% else %}
+          <span class="caption-price">Sold out</span>
+        {% endif %}
+      </span>
+      {% if product.available %}
+        <button class="caption-add" type="button" data-add data-variant="{{ product.selected_or_first_available_variant.id }}" aria-label="Add to cart">+</button>
+      {% else %}
+        <button class="caption-add" type="button" disabled aria-label="Sold out">+</button>
+      {% endif %}
+    </p>
+  </article>
+{% endif %}

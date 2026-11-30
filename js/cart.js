@@ -37,69 +37,205 @@
     if (countNode) countNode.textContent = formatCount(count(read()));
   }
 
+  function openPanel() {
+    renderPanel();
+    panel.hidden = false;
+    panel.getBoundingClientRect();
+    panel.classList.add("is-open");
+  }
+
+  function closePanel() {
+    panel.classList.remove("is-open");
+  }
+
+  panel.addEventListener("transitionend", function (event) {
+    if (event.propertyName === "transform" && !panel.classList.contains("is-open")) {
+      panel.hidden = true;
+    }
+  });
+
+  function rule() {
+    var line = document.createElement("hr");
+    line.className = "cart-rule";
+    return line;
+  }
+
+  function productLines(title) {
+    var parts = String(title || "").split(" - ");
+    if (parts.length > 1) {
+      var name = parts.pop();
+      return { title: name.toUpperCase(), subtitle: parts.join(" - ") };
+    }
+    return { title: String(title || "").toUpperCase(), subtitle: "" };
+  }
+
+  function setQty(id, next) {
+    var items = read().filter(function (entry) {
+      return entry.id !== id || next > 0;
+    }).map(function (entry) {
+      if (entry.id === id) entry.qty = next;
+      return entry;
+    });
+    write(items);
+    renderCount();
+    renderPanel();
+  }
+
   function renderPanel() {
     var items = read();
+    var total = count(items);
     panel.replaceChildren();
-    var heading = document.createElement("h2");
-    heading.textContent = "Cart " + formatCount(count(items));
-    panel.append(heading);
+
+    var head = document.createElement("div");
+    head.className = "cart-head";
+    var heading = document.createElement("p");
+    heading.className = "cart-title";
+    heading.textContent = "cart " + formatCount(total);
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "cart-close";
+    close.textContent = "Close";
+    close.addEventListener("click", closePanel);
+    head.append(heading, close);
+    panel.append(head, rule());
+
+    var columns = document.createElement("div");
+    columns.className = "cart-columns";
+    var productLabel = document.createElement("span");
+    productLabel.textContent = "Product";
+    var quantityLabel = document.createElement("span");
+    quantityLabel.textContent = "Quantity";
+    columns.append(productLabel, quantityLabel);
+    panel.append(columns, rule());
+
+    var list = document.createElement("div");
+    list.className = "cart-items";
 
     if (!items.length) {
       var empty = document.createElement("p");
       empty.className = "cart-empty";
       empty.textContent = "Empty";
-      panel.append(empty);
+      list.append(empty);
+      panel.append(list);
       return;
     }
 
     items.forEach(function (item) {
-      var line = document.createElement("div");
-      line.className = "cart-line";
-      var copy = document.createElement("p");
-      copy.textContent = item.title + "  × " + item.qty;
-      var price = document.createElement("p");
-      price.textContent = item.priceLabel;
-      var remove = document.createElement("button");
-      remove.type = "button";
-      remove.textContent = "Remove";
-      remove.addEventListener("click", function () {
-        write(read().filter(function (entry) {
-          return entry.id !== item.id;
-        }));
-        renderCount();
-        renderPanel();
+      var row = document.createElement("div");
+      row.className = "cart-row";
+      if (item.image) {
+        var image = document.createElement("img");
+        image.src = item.image;
+        image.alt = "";
+        row.append(image);
+      } else {
+        var blank = document.createElement("span");
+        blank.className = "cart-thumb";
+        row.append(blank);
+      }
+      var copy = document.createElement("div");
+      copy.className = "cart-copy";
+      var lines = productLines(item.title);
+      var title = document.createElement("p");
+      title.textContent = lines.title;
+      copy.append(title);
+      if (lines.subtitle) {
+        var subtitle = document.createElement("p");
+        subtitle.textContent = lines.subtitle;
+        copy.append(subtitle);
+      }
+      var qty = document.createElement("div");
+      qty.className = "cart-qty";
+      var dec = document.createElement("button");
+      dec.type = "button";
+      dec.setAttribute("aria-label", "Decrease quantity");
+      dec.textContent = "−";
+      dec.addEventListener("click", function () {
+        setQty(item.id, item.qty - 1);
       });
-      line.append(copy, price, remove);
-      panel.append(line);
+      var value = document.createElement("span");
+      value.textContent = String(item.qty);
+      var inc = document.createElement("button");
+      inc.type = "button";
+      inc.setAttribute("aria-label", "Increase quantity");
+      inc.textContent = "+";
+      inc.addEventListener("click", function () {
+        setQty(item.id, item.qty + 1);
+      });
+      qty.append(dec, value, inc);
+      row.append(copy, qty);
+      list.append(row, rule());
     });
+    panel.append(list);
+
+    var foot = document.createElement("div");
+    foot.className = "cart-foot";
+    var meta = document.createElement("div");
+    meta.className = "cart-meta";
+    var tally = document.createElement("p");
+    tally.textContent = total + (total === 1 ? " item" : " items");
+    var keep = document.createElement("button");
+    keep.type = "button";
+    keep.textContent = "Continue shopping";
+    keep.addEventListener("click", closePanel);
+    meta.append(tally, keep);
+    var checkout = document.createElement("button");
+    checkout.type = "button";
+    checkout.className = "cart-checkout";
+    checkout.textContent = "Checkout";
+    var note = document.createElement("p");
+    note.className = "cart-note";
+    note.hidden = true;
+    checkout.addEventListener("click", function () {
+      if (!window.TerrainShopify) {
+        note.hidden = false;
+        note.textContent = "Shopify checkout is not loaded.";
+        return;
+      }
+      checkout.disabled = true;
+      note.hidden = true;
+      window.TerrainShopify.checkout(read())
+        .then(function (url) {
+          window.location.href = url;
+        })
+        .catch(function (error) {
+          checkout.disabled = false;
+          note.hidden = false;
+          note.textContent = error.message;
+        });
+    });
+    foot.append(meta, checkout, note);
+    panel.append(foot);
   }
 
   if (openButton) {
     openButton.addEventListener("click", function (event) {
       event.preventDefault();
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden) renderPanel();
+      if (panel.classList.contains("is-open")) closePanel();
+      else openPanel();
     });
   }
 
-  function addItem(id, title, priceLabel, qty) {
+  function addItem(id, title, priceLabel, qty, image) {
     var items = read();
     var existing = items.find(function (item) {
       return item.id === id;
     });
     if (existing) {
       existing.qty += qty;
+      if (image) existing.image = image;
     } else {
       items.push({
         id: id,
         title: title,
         priceLabel: priceLabel,
         qty: qty,
+        image: image || "",
       });
     }
     write(items);
     renderCount();
-    if (!panel.hidden) renderPanel();
+    openPanel();
   }
 
   document.querySelectorAll("[data-qty]").forEach(function (qty) {
@@ -122,11 +258,14 @@
       var value = buy ? buy.querySelector("[data-qty-value]") : null;
       var qty = value ? parseInt(value.textContent, 10) : 1;
       if (!qty || qty < 1) qty = 1;
+      var article = add.closest(".item");
+      var thumb = article ? article.querySelector("img") : document.querySelector(".gallery img");
       addItem(
         add.getAttribute("data-id"),
         add.getAttribute("data-title"),
         add.getAttribute("data-price-label"),
-        qty
+        qty,
+        thumb ? thumb.getAttribute("src") : ""
       );
       if (value) value.textContent = "1";
     });
