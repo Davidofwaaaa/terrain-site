@@ -175,6 +175,16 @@
     shut();
   });
 
+  scopeLogo.draggable = false;
+  tombLogo.draggable = false;
+  photo.draggable = false;
+  buffer.draggable = false;
+
+  lightbox.addEventListener("mousedown", function (event) {
+    if (event.target.closest(".lightbox-close")) return;
+    event.preventDefault();
+  });
+
   lightbox.addEventListener("mousemove", function (event) {
     lightbox.classList.toggle("is-upper", event.clientY < window.innerHeight / 2);
   });
