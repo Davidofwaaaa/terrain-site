@@ -479,6 +479,11 @@ figure {
   height: auto;
 }
 
+.gallery .spread--cover img {
+  transform: scale(1.25);
+  transform-origin: center center;
+}
+
 .spread-mark {
   position: absolute;
   left: 13.33%;
@@ -1243,6 +1248,10 @@ html.enter-from-home::before {
     width: 100%;
     margin-left: 0;
     margin-right: 0;
+  }
+
+  .gallery > .spread--cover img {
+    transform: none;
   }
 
   .gallery > .spread:first-child {
