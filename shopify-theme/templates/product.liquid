@@ -21,6 +21,10 @@
   {% assign hires = "pickpocket" %}
   {% assign hires_covers = "front" %}
   {% assign hires_images = "PP_COVER.png,PP_Int_A.png,PP_Int_B.png,PP_int_C.png,PP_int_D.png,PP_int_E.png,PP_int_F.png,PP_int_G.png,PP_int_H.png,PP_int_I.png,PP_int_J.png,PP_int_K.png,PP_int_L.png" %}
+{% elsif handle == "yale-thesis-atlas-ii" or title_down contains "atlas" %}
+  {% assign lightbox = "plain" %}
+  {% assign hires = "atlas-ii" %}
+  {% assign hires_images = "Terrain_Atlas_II_Cover_A.png,Terrain_Atlas_II_INT_A.png,Terrain_Atlas_II_INT_B.png,Terrain_Atlas_II_INT_C.png,Terrain_Atlas_II_INT_D.png,Terrain_Atlas_II_INT_E.png,Terrain_Atlas_II_INT_F.png,Terrain_Atlas_II_INT_G.png,Terrain_Atlas_II_INT_H.png,Terrain_Atlas_II_INT_I.png,Terrain_Atlas_II_INT_J.png,Terrain_Atlas_II_INT_K.png,Terrain_Atlas_II_INT_L.png,Terrain_Atlas_II_Cover_B.png" %}
 {% elsif handle == "series-print-triptych" or title_down contains "triptych" %}
   {% assign lightbox = "plain" %}
   {% assign hires = "series-print-triptych" %}

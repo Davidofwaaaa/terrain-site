@@ -120,6 +120,7 @@
     scope: "scope.html",
     pickpocket: "pickpocket.html",
     goldzone: "goldzone.html",
+    "yale-thesis-atlas-ii": "atlas.html",
   };
 
   function moreLink(product) {
