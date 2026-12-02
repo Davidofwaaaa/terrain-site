@@ -52,7 +52,7 @@
     {% for image in product.images %}
       <figure class="spread">
         <img
-          src="{{ image | image_url: width: 2000 }}"
+          src="{{ image | image_url: width: image.width }}"
           alt="{{ image.alt | default: product.title | escape }}"
           width="{{ image.width }}"
           height="{{ image.height }}"
