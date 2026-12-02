@@ -1,0 +1,12 @@
+{% assign chunks = text | split: "[[LINK]]" %}
+{% for chunk in chunks %}
+  {% if forloop.first %}
+    {{ chunk | newline_to_br }}
+  {% else %}
+    {% assign url = chunk | split: "[[TEXT]]" | first %}
+    {% assign rest = chunk | split: "[[TEXT]]" | last %}
+    {% assign label = rest | split: "[[/LINK]]" | first %}
+    {% assign tail = rest | split: "[[/LINK]]" | last %}
+    <a href="{{ url }}">{{ label }}</a>{{ tail | newline_to_br }}
+  {% endif %}
+{% endfor %}

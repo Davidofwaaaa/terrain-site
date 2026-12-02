@@ -464,6 +464,13 @@ figure {
   margin: 26px 0 0;
 }
 
+.description a,
+.specs a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .specs-label {
   grid-column: 1 / -1;
   width: var(--measure);

@@ -7,16 +7,56 @@
 {% if product.description != blank %}
   {% capture nl %}
 {% endcapture %}
-  {% assign plain = product.description
+  {% assign source = product.description
     | replace: '<br />', '[[BR]]'
     | replace: '<br/>', '[[BR]]'
     | replace: '<br>', '[[BR]]'
     | replace: '</p>', '[[BR]]'
     | replace: '</div>', '[[BR]]'
     | replace: '</li>', '[[BR]]'
-    | replace: '[[BR]]', nl
-    | strip_html
+    | replace: '</a>', '[[/LINK]]'
   %}
+  {% assign parts = source | split: '<a ' %}
+  {% assign linked = '' %}
+  {% for part in parts %}
+    {% if forloop.first %}
+      {% assign linked = part | strip_html %}
+    {% else %}
+      {% assign href = '' %}
+      {% if part contains 'href="' %}
+        {% assign href = part | split: 'href="' | last | split: '"' | first | strip %}
+      {% elsif part contains "href='" %}
+        {% assign href = part | split: "href='" | last | split: "'" | first | strip %}
+      {% endif %}
+      {% assign pieces = part | split: '>' %}
+      {% assign after = '' %}
+      {% for piece in pieces %}
+        {% unless forloop.first %}
+          {% if after != blank %}
+            {% assign after = after | append: '>' %}
+          {% endif %}
+          {% assign after = after | append: piece %}
+        {% endunless %}
+      {% endfor %}
+      {% assign raw_text = after | split: '[[/LINK]]' | first %}
+      {% assign tail = after | remove_first: raw_text | remove_first: '[[/LINK]]' | strip_html %}
+      {% assign link_text = raw_text | strip_html | strip %}
+      {% assign href_start = href | slice: 0, 8 %}
+      {% assign href_short = href | slice: 0, 7 %}
+      {% assign ok = false %}
+      {% if link_text != blank %}
+        {% if href_start == 'https://' or href_short == 'http://' or href_short == 'mailto:' %}
+          {% assign ok = true %}
+        {% endif %}
+      {% endif %}
+      {% if ok %}
+        {% assign linked = linked | append: '[[LINK]]' | append: href | append: '[[TEXT]]' | append: link_text | append: '[[/LINK]]' | append: tail %}
+      {% else %}
+        {% assign linked = linked | append: link_text | append: tail %}
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+  {% assign plain = linked | replace: '[[BR]]', nl %}
   {% assign lines = plain | split: nl %}
   {% assign mode = 'prose' %}
   {% assign prose = '' %}
@@ -47,7 +87,7 @@
     {% endif %}
   {% endfor %}
   {% if prose != blank %}
-    <div class="description">{{ prose | newline_to_br }}</div>
+    <div class="description">{% render "linked-text", text: prose %}</div>
   {% endif %}
   {% if rows != blank %}
     <p class="specs-label">Specs</p>
@@ -58,7 +98,7 @@
         {% if row != blank %}
           {% assign pair = row | split: '|||' %}
           <dt>{{ pair[0] }}</dt>
-          <dd>{{ pair[1] | newline_to_br }}</dd>
+          <dd>{% render "linked-text", text: pair[1] %}</dd>
         {% endif %}
       {% endfor %}
     </dl>
