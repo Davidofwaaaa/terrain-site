@@ -499,7 +499,7 @@ figure {
   display: flex;
   flex-direction: column;
   gap: calc(200 * 100vw / var(--frame));
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .spread {
@@ -513,7 +513,7 @@ figure {
 }
 
 .gallery .spread--cover {
-  width: calc(7 * var(--col) + 6 * var(--gutter));
+  width: calc(1.25 * (7 * var(--col) + 6 * var(--gutter)));
   margin-left: auto;
   margin-right: auto;
 }
@@ -521,11 +521,6 @@ figure {
 .spread img {
   width: 100%;
   height: auto;
-}
-
-.gallery .spread--cover img {
-  transform: scale(1.25);
-  transform-origin: center center;
 }
 
 .gallery.gallery--viewport {
