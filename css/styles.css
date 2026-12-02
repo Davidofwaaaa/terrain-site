@@ -461,6 +461,11 @@ figure {
   width: 100%;
 }
 
+.gallery .spread:first-child {
+  width: calc(7 * var(--col) + 6 * var(--gutter));
+  margin-left: auto;
+}
+
 .spread img {
   width: 100%;
   height: auto;
@@ -1206,8 +1211,9 @@ html.enter-from-home::before {
     margin: calc(100 * var(--u)) 0 0;
   }
 
-  .gallery > :first-child {
+  .gallery > .spread:first-child {
     order: 1;
+    width: 100%;
     margin: 0 0 calc(85 * var(--u));
   }
 
