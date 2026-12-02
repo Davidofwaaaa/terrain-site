@@ -632,16 +632,21 @@ figure {
 .catalog .cover.is-loading img,
 .more .cover.is-loading img,
 .gallery .spread.is-loading img {
-  filter: blur(40px);
+  filter: blur(36px);
   transition: none;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
-    linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
-    linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
-  mask-composite: intersect;
+}
+
+.catalog .cover.is-loading .cover-frame::after,
+.more .cover.is-loading .cover-frame::after,
+.gallery .spread.is-loading::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, #000 0%, transparent 22%, transparent 78%, #000 100%),
+    linear-gradient(to bottom, #000 0%, transparent 26%, transparent 74%, #000 100%);
 }
 
 .loader {
@@ -662,7 +667,7 @@ figure {
 
 .loader-mark {
   display: block;
-  width: 374px;
+  width: 262px;
   max-width: 78%;
   height: auto;
   overflow: visible;
