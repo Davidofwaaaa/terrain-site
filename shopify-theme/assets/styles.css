@@ -536,6 +536,22 @@ figure {
   overflow: visible;
 }
 
+.more .cover--product img {
+  z-index: 0;
+  width: 84%;
+  height: 84%;
+  left: 8%;
+  top: 8%;
+}
+
+.more .corners {
+  z-index: 2;
+}
+
+.more .corners .c path {
+  vector-effect: non-scaling-stroke;
+}
+
 .more-item:first-of-type {
   margin-top: 17px;
 }
