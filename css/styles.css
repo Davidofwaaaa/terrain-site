@@ -213,6 +213,18 @@ figure {
   top: -1.12%;
 }
 
+.cover--product {
+  aspect-ratio: 3 / 4;
+}
+
+.cover--product img {
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  object-fit: cover;
+}
+
 .catalog .cover {
   overflow: visible;
   aspect-ratio: 478 / 626;

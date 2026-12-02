@@ -108,6 +108,76 @@
     });
   }
 
+  function money(amount) {
+    var number = Number(amount);
+    if (!isFinite(number)) return "";
+    var text = number.toFixed(2).replace(".", ",");
+    return "€" + text.replace(/,00$/, "");
+  }
+
+  var railCovers = {
+    "tomb-index": { cover: "tomb", src: "../images/shop/tomb.png", href: "tomb.html" },
+    scope: { cover: "scope", src: "../images/shop/scope-cover.png", href: "scope.html" },
+    pickpocket: { cover: "pickpocket", src: "../images/shop/pickpocket.png", href: "pickpocket.html" },
+    goldzone: { cover: "goldzone", src: "../images/shop/goldzone.png", href: "goldzone.html" },
+  };
+
+  function moreLink(product) {
+    var known = railCovers[product.handle];
+    var variants = product.variants || [];
+    var available = variants.some(function (variant) { return variant.available; });
+    var image = known
+      ? known.src
+      : (product.images && product.images[0] && product.images[0].src) || "";
+    var link = document.createElement("a");
+    link.className = "more-item";
+    link.href = known ? known.href : "https://shop.terra.in/products/" + product.handle;
+    var cover = document.createElement("span");
+    cover.className = "cover cover--" + (known ? known.cover : "product");
+    if (image) {
+      var img = document.createElement("img");
+      img.src = image;
+      img.alt = "";
+      cover.appendChild(img);
+    }
+    var caption = document.createElement("span");
+    caption.className = "more-caption";
+    caption.textContent = available
+      ? product.title + ", " + money(variants[0] && variants[0].price)
+      : product.title;
+    link.appendChild(cover);
+    link.appendChild(caption);
+    return link;
+  }
+
+  function fillRail() {
+    var rail = document.querySelector("[data-more]");
+    if (!rail) return;
+    var current = rail.getAttribute("data-more") || "";
+    var shop = shopDomain();
+    if (!shop) return;
+    fetch("https://" + shop + "/collections/shop/products.json?limit=50")
+      .then(function (response) {
+        if (!response.ok) throw new Error("rail");
+        return response.json();
+      })
+      .then(function (data) {
+        var products = ((data && data.products) || []).filter(function (product) {
+          return product.handle && product.handle !== current;
+        });
+        if (!products.length) return;
+        rail.querySelectorAll(".more-item").forEach(function (node) {
+          node.remove();
+        });
+        products.forEach(function (product) {
+          rail.appendChild(moreLink(product));
+        });
+      })
+      .catch(function () {});
+  }
+
+  fillRail();
+
   window.TerrainShopify = {
     config: config,
     checkout: checkout,

@@ -1,17 +1,17 @@
 {% if product.id %}
-  {% assign handle = product.handle %}
+  {% assign item_handle = product.handle %}
   {% assign cover = "product" %}
   {% assign src = product.featured_image | image_url: width: 800 %}
-  {% if handle == "tomb-index" %}
+  {% if item_handle == "tomb-index" %}
     {% assign cover = "tomb" %}
     {% assign src = "tomb.png" | asset_url %}
-  {% elsif handle == "scope" %}
+  {% elsif item_handle == "scope" %}
     {% assign cover = "scope" %}
     {% assign src = "scope-cover.png" | asset_url %}
-  {% elsif handle == "pickpocket" %}
+  {% elsif item_handle == "pickpocket" %}
     {% assign cover = "pickpocket" %}
     {% assign src = "pickpocket.png" | asset_url %}
-  {% elsif handle == "goldzone" %}
+  {% elsif item_handle == "goldzone" %}
     {% assign cover = "goldzone" %}
     {% assign src = "goldzone.png" | asset_url %}
   {% endif %}

@@ -80,15 +80,17 @@
     {% assign catalog = collections["shop"] %}
     {% if catalog.products.size > 0 %}
       {% for item in catalog.products %}
-        {% unless item.handle == handle %}
+        {% unless item.handle == product.handle %}
           {% render "more-item", product: item %}
         {% endunless %}
       {% endfor %}
     {% else %}
-      {% render "more-item", product: all_products["tomb-index"] %}
-      {% render "more-item", product: all_products["scope"] %}
-      {% render "more-item", product: all_products["pickpocket"] %}
-      {% render "more-item", product: all_products["goldzone"] %}
+      {% assign fallback = "tomb-index,scope,pickpocket,goldzone" | split: "," %}
+      {% for name in fallback %}
+        {% unless name == product.handle %}
+          {% render "more-item", product: all_products[name] %}
+        {% endunless %}
+      {% endfor %}
     {% endif %}
   </aside>
 </div>
