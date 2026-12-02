@@ -251,7 +251,9 @@ figure {
 }
 
 .item:hover .corners .c path,
-.item:focus-within .corners .c path {
+.item:focus-within .corners .c path,
+.more-item:hover .corners .c path,
+.more-item:focus-within .corners .c path {
   opacity: 1;
 }
 
@@ -528,6 +530,10 @@ figure {
   flex-direction: column;
   margin-top: 34px;
   color: inherit;
+}
+
+.more .cover {
+  overflow: visible;
 }
 
 .more-item:first-of-type {

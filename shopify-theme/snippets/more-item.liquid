@@ -1,6 +1,32 @@
 {% if product.id and product.featured_image %}
   <a class="more-item" href="{{ product.url }}">
     <span class="cover cover--product">
+      <svg class="corners" viewBox="0 0 478 626" fill="none" aria-hidden="true">
+        <g transform="translate(0 0)">
+          <g class="c c-tl">
+            <path d="M22 1H10A9 9 0 0 0 1 10" />
+            <path d="M1 22V10A9 9 0 0 1 10 1" />
+          </g>
+        </g>
+        <g transform="translate(478 0) scale(-1 1)">
+          <g class="c c-tr">
+            <path d="M22 1H10A9 9 0 0 0 1 10" />
+            <path d="M1 22V10A9 9 0 0 1 10 1" />
+          </g>
+        </g>
+        <g transform="translate(0 626) scale(1 -1)">
+          <g class="c c-bl">
+            <path d="M22 1H10A9 9 0 0 0 1 10" />
+            <path d="M1 22V10A9 9 0 0 1 10 1" />
+          </g>
+        </g>
+        <g transform="translate(478 626) scale(-1 -1)">
+          <g class="c c-br">
+            <path d="M22 1H10A9 9 0 0 0 1 10" />
+            <path d="M1 22V10A9 9 0 0 1 10 1" />
+          </g>
+        </g>
+      </svg>
       <img src="{{ product.featured_image | image_url: width: 800 }}" alt="" />
     </span>
     <span class="more-caption">{% if product.available %}{{ product.title }}, {{ product.price | money }}{% else %}{{ product.title }}{% endif %}</span>
