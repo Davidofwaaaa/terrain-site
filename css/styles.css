@@ -200,7 +200,7 @@ figure {
   height: 100%;
   left: 0;
   top: 0;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 
@@ -279,9 +279,9 @@ figure {
 }
 
 .catalog .cover--pickpocket .cover-frame {
-  left: 15%;
+  left: 17.56%;
   top: 12%;
-  width: 70%;
+  width: 64.88%;
   height: 76%;
 }
 
