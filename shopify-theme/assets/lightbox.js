@@ -138,7 +138,7 @@
     lightbox.classList.add("is-open");
     settleTimer = window.setTimeout(function () {
       if (!closing) lightbox.classList.add("is-settled");
-    }, 3100);
+    }, 2200);
     close.focus();
   }
 

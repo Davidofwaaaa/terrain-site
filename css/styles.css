@@ -747,12 +747,12 @@ figure {
 
 .lightbox.is-open .lightbox-logo {
   opacity: 1;
-  transition-delay: 1000ms;
+  transition-delay: 500ms;
 }
 
 .lightbox.is-open .lightbox-photo {
   opacity: 0;
-  transition-delay: 1900ms;
+  transition-delay: 900ms;
 }
 
 .lightbox.is-open .lightbox-photo.is-current {
@@ -760,7 +760,7 @@ figure {
 }
 
 .lightbox--plain.is-open .lightbox-photo {
-  transition-delay: 800ms;
+  transition-delay: 500ms;
 }
 
 .lightbox.is-settled .lightbox-logo,
@@ -773,12 +773,12 @@ figure {
 .lightbox.is-open .lightbox-close,
 .lightbox.is-open .lightbox-count {
   opacity: 1;
-  transition-delay: 2200ms;
+  transition-delay: 1200ms;
 }
 
 .lightbox--plain.is-open .lightbox-close,
 .lightbox--plain.is-open .lightbox-count {
-  transition-delay: 1100ms;
+  transition-delay: 700ms;
 }
 
 .lightbox[hidden] {
