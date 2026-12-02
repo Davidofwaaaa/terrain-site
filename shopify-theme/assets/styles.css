@@ -786,20 +786,29 @@ figure {
   transition-delay: 0ms;
 }
 
-.lightbox.is-open .lightbox-photo {
-  opacity: 1;
-  transition-delay: 320ms;
-}
-
 .lightbox.is-open .lightbox-logo {
   opacity: 1;
-  transition-delay: 640ms;
+  transition-delay: 1000ms;
+}
+
+.lightbox.is-open .lightbox-photo {
+  opacity: 1;
+  transition-delay: 1900ms;
+}
+
+.lightbox--plain.is-open .lightbox-photo {
+  transition-delay: 800ms;
 }
 
 .lightbox.is-open .lightbox-close,
 .lightbox.is-open .lightbox-count {
   opacity: 1;
-  transition-delay: 960ms;
+  transition-delay: 2200ms;
+}
+
+.lightbox--plain.is-open .lightbox-close,
+.lightbox--plain.is-open .lightbox-count {
+  transition-delay: 1100ms;
 }
 
 .lightbox[hidden] {
