@@ -15,16 +15,51 @@
     {% assign cover = "goldzone" %}
     {% assign src = "goldzone.png" | asset_url %}
   {% endif %}
+  {% assign title_down = product.title | downcase %}
+  {% assign show_mark = false %}
+  {% if handle == "scope" or handle == "tomb-index" or title_down contains "special edition" or title_down contains "triptych" %}
+    {% assign show_mark = true %}
+  {% endif %}
   <article class="item">
     <a class="cover cover--{{ cover }}" href="{{ product.url }}">
-      <span class="plate" aria-hidden="true"></span>
+      <svg class="corners" viewBox="0 0 478 626" fill="none" aria-hidden="true">
+        <g transform="translate(0 0)">
+          <g class="c c-tl">
+            <path pathLength="1" d="M20 0.25H9A8.75 8.75 0 0 0 2.81 2.81" />
+            <path pathLength="1" d="M0.25 20V9A8.75 8.75 0 0 1 2.81 2.81" />
+          </g>
+        </g>
+        <g transform="translate(478 0) scale(-1 1)">
+          <g class="c c-tr">
+            <path pathLength="1" d="M20 0.25H9A8.75 8.75 0 0 0 2.81 2.81" />
+            <path pathLength="1" d="M0.25 20V9A8.75 8.75 0 0 1 2.81 2.81" />
+          </g>
+        </g>
+        <g transform="translate(0 626) scale(1 -1)">
+          <g class="c c-bl">
+            <path pathLength="1" d="M20 0.25H9A8.75 8.75 0 0 0 2.81 2.81" />
+            <path pathLength="1" d="M0.25 20V9A8.75 8.75 0 0 1 2.81 2.81" />
+          </g>
+        </g>
+        <g transform="translate(478 626) scale(-1 -1)">
+          <g class="c c-br">
+            <path pathLength="1" d="M20 0.25H9A8.75 8.75 0 0 0 2.81 2.81" />
+            <path pathLength="1" d="M0.25 20V9A8.75 8.75 0 0 1 2.81 2.81" />
+          </g>
+        </g>
+      </svg>
       <span class="cover-frame">
         <img src="{{ src }}" alt="{{ product.title }}" />
       </span>
     </a>
     <p class="caption">
       <span class="caption-copy">
-        <a href="{{ product.url }}">{{ product.title }}</a>
+        <span class="caption-name">
+          <a href="{{ product.url }}">{{ product.title }}</a>
+          {% if show_mark %}
+            <img class="mark-dot" src="{{ 'cmyk-dot.png' | asset_url }}" alt="" width="11" height="11" />
+          {% endif %}
+        </span>
         {% if product.available %}
           <span class="caption-price">{{ product.price | money }}</span>
         {% else %}
@@ -32,9 +67,17 @@
         {% endif %}
       </span>
       {% if product.available %}
-        <button class="caption-add" type="button" data-add data-variant="{{ product.selected_or_first_available_variant.id }}" aria-label="Add to cart">+</button>
+        <button class="caption-add" type="button" data-add data-variant="{{ product.selected_or_first_available_variant.id }}" aria-label="Add to cart">
+          <svg width="10.751" height="10.751" viewBox="17.8113 7.12462 10.751 10.751" aria-hidden="true" focusable="false">
+            <path d="M22.6204 7.12462H23.7532V11.9337H28.5623V13.0665H23.7532V17.8755H22.6204V13.0665H17.8113V11.9337H22.6204V7.12462Z" fill="#000" />
+          </svg>
+        </button>
       {% else %}
-        <button class="caption-add" type="button" disabled aria-label="Sold out">+</button>
+        <button class="caption-add" type="button" disabled aria-label="Sold out">
+          <svg width="10.751" height="10.751" viewBox="17.8113 7.12462 10.751 10.751" aria-hidden="true" focusable="false">
+            <path d="M22.6204 7.12462H23.7532V11.9337H28.5623V13.0665H23.7532V17.8755H22.6204V13.0665H17.8113V11.9337H22.6204V7.12462Z" fill="#000" />
+          </svg>
+        </button>
       {% endif %}
     </p>
   </article>

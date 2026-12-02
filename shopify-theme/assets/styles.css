@@ -231,17 +231,47 @@ figure {
   background: transparent;
 }
 
-.plate {
+.corners {
   position: absolute;
   inset: 0;
-  background: #fff;
-  opacity: 0;
-  transition: opacity 160ms ease;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.item:hover .plate,
-.item:focus-within .plate {
-  opacity: 0.7;
+.corners .c path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.corners .c {
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c-tl { transform: translate(-12px, -12px); }
+.c-tr { transform: translate(12px, -12px); }
+.c-bl { transform: translate(-12px, 12px); }
+.c-br { transform: translate(12px, 12px); }
+
+.item:hover .corners .c path,
+.item:focus-within .corners .c path {
+  stroke-dashoffset: 0;
+}
+
+.item:hover .c-tl,
+.item:focus-within .c-tl,
+.item:hover .c-tr,
+.item:focus-within .c-tr,
+.item:hover .c-bl,
+.item:focus-within .c-bl,
+.item:hover .c-br,
+.item:focus-within .c-br {
+  transform: none;
 }
 
 .cover-frame {
@@ -299,6 +329,19 @@ figure {
 .caption-copy {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+}
+
+.caption-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mark-dot {
+  width: 11px;
+  height: 11px;
+  flex: none;
 }
 
 .caption a {
@@ -318,6 +361,7 @@ figure {
   height: 25px;
   margin-left: 16px;
   padding: 0;
+  border-radius: 9px;
   font-weight: 300;
   line-height: 1;
 }
@@ -667,7 +711,7 @@ figure {
 }
 
 .caption-add {
-  border-radius: 999px;
+  border-radius: 9px;
 }
 
 .add:hover:not(:disabled),
