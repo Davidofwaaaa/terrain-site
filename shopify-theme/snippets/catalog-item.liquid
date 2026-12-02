@@ -1,13 +1,17 @@
 {% if product.id and product.featured_image %}
   {% assign handle = product.handle %}
-  {% assign src = product.featured_image | image_url: width: 1200 %}
+  {% if handle == "pickpocket" %}
+    {% assign src = "https://davidofwaaaa.github.io/terrain-site/images/shop/hires/pickpocket/PP_COVER.png" %}
+  {% else %}
+    {% assign src = product.featured_image | image_url: width: 1200 %}
+  {% endif %}
   {% assign title_down = product.title | downcase %}
   {% assign show_mark = false %}
   {% if handle == "scope" or handle == "tomb-index" or title_down contains "special edition" or title_down contains "triptych" %}
     {% assign show_mark = true %}
   {% endif %}
   <article class="item">
-    <a class="cover cover--product" href="{{ product.url }}">
+    <a class="cover{% if handle == "pickpocket" %} cover--pickpocket{% else %} cover--product{% endif %}" href="{{ product.url }}">
       <svg class="corners" viewBox="0 0 478 626" fill="none" aria-hidden="true">
         <g transform="translate(0 0)">
           <g class="c c-tl">

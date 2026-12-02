@@ -196,10 +196,12 @@ figure {
 }
 
 .cover--pickpocket img {
-  width: 169.67%;
-  height: 111.73%;
-  left: -35.19%;
-  top: -5.75%;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  object-fit: cover;
+  object-position: center;
 }
 
 .cover--goldzone {
@@ -277,10 +279,10 @@ figure {
 }
 
 .catalog .cover--pickpocket .cover-frame {
-  left: 15.8996%;
-  top: 10.3834%;
-  width: 68.41%;
-  height: 79.2332%;
+  left: 9.0586%;
+  top: 2.4601%;
+  width: 82.092%;
+  height: 95.0798%;
 }
 
 .catalog .cover--goldzone .cover-frame {
