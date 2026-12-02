@@ -56,10 +56,17 @@
   lightbox.append(frame);
   document.body.append(lightbox);
 
+  var buffer = document.createElement("img");
+  buffer.className = "lightbox-photo";
+  buffer.alt = "";
+  frame.append(buffer);
+
   var index = 0;
   var scrollY = 0;
   var opener = null;
   var closing = false;
+  var showToken = 0;
+  var settleTimer = 0;
   var FADE = 1560;
 
   function fit() {
@@ -71,9 +78,34 @@
   function show(next) {
     var total = sources.length;
     index = (next + total) % total;
-    photo.src = sources[index].src;
-    photo.alt = sources[index].alt;
+    var item = sources[index];
     count.textContent = index + 1 + " / " + total;
+    var visible = photo.classList.contains("is-current") ? photo : buffer.classList.contains("is-current") ? buffer : null;
+    if (!visible) {
+      photo.src = item.src;
+      photo.alt = item.alt;
+      photo.classList.add("is-current");
+      return;
+    }
+    if (visible.getAttribute("src") === item.src) {
+      visible.alt = item.alt;
+      return;
+    }
+    var incoming = visible === photo ? buffer : photo;
+    var token = ++showToken;
+    var applied = false;
+    var loader = new Image();
+    function apply() {
+      if (applied || token !== showToken) return;
+      applied = true;
+      incoming.src = item.src;
+      incoming.alt = item.alt;
+      incoming.classList.add("is-current");
+      visible.classList.remove("is-current");
+    }
+    loader.onload = apply;
+    loader.src = item.src;
+    if (loader.complete && loader.naturalWidth) apply();
   }
 
   function lockPage() {
@@ -100,14 +132,22 @@
     fit();
     lightbox.hidden = false;
     lockPage();
+    window.clearTimeout(settleTimer);
+    lightbox.classList.remove("is-settled");
     void lightbox.offsetWidth;
     lightbox.classList.add("is-open");
+    settleTimer = window.setTimeout(function () {
+      if (!closing) lightbox.classList.add("is-settled");
+    }, 3100);
     close.focus();
   }
 
   function shut() {
     if (lightbox.hidden || closing) return;
     closing = true;
+    window.clearTimeout(settleTimer);
+    lightbox.classList.remove("is-settled");
+    void lightbox.offsetWidth;
     lightbox.classList.remove("is-open");
     var done = false;
     function finish() {

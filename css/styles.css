@@ -751,12 +751,23 @@ figure {
 }
 
 .lightbox.is-open .lightbox-photo {
-  opacity: 1;
+  opacity: 0;
   transition-delay: 1900ms;
+}
+
+.lightbox.is-open .lightbox-photo.is-current {
+  opacity: 1;
 }
 
 .lightbox--plain.is-open .lightbox-photo {
   transition-delay: 800ms;
+}
+
+.lightbox.is-settled .lightbox-logo,
+.lightbox.is-settled .lightbox-photo,
+.lightbox.is-settled .lightbox-close,
+.lightbox.is-settled .lightbox-count {
+  transition: none;
 }
 
 .lightbox.is-open .lightbox-close,
