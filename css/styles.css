@@ -513,7 +513,7 @@ figure {
 }
 
 .gallery .spread--cover {
-  width: calc(1.25 * (7 * var(--col) + 6 * var(--gutter)));
+  width: calc(1.4375 * (7 * var(--col) + 6 * var(--gutter)));
   margin-left: auto;
   margin-right: auto;
 }
