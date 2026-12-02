@@ -49,12 +49,17 @@
   }
 
   function productLines(title) {
-    var parts = String(title || "").split(" - ");
-    if (parts.length > 1) {
-      var name = parts.pop();
+    var text = String(title || "");
+    var parts = text.split(" - ");
+    var name = parts.length > 1 ? parts.pop() : text;
+    var mark = name.indexOf(" [");
+    if (mark > 0) {
+      return { title: name.slice(0, mark).toUpperCase(), subtitle: name.slice(mark + 1) };
+    }
+    if (parts.length > 0 && text.indexOf(" - ") !== -1) {
       return { title: name.toUpperCase(), subtitle: parts.join(" - ") };
     }
-    return { title: String(title || "").toUpperCase(), subtitle: "" };
+    return { title: name.toUpperCase(), subtitle: "" };
   }
 
   function renderPanel() {
