@@ -259,3 +259,22 @@
 
   load();
 })();
+
+(function () {
+  document.querySelectorAll(".specs-label").forEach(function (label) {
+    label.setAttribute("role", "button");
+    label.tabIndex = 0;
+    function toggle() {
+      var info = label.closest(".info");
+      if (!info || !window.matchMedia("(max-width: 700px)").matches) return;
+      var open = info.classList.toggle("is-specs-open");
+      label.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    label.addEventListener("click", toggle);
+    label.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      toggle();
+    });
+  });
+})();

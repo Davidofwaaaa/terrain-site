@@ -18,7 +18,13 @@
       <span data-cart-count>( 0 )</span>
     </a>
     <div class="title">
-      <h1>{{ product.title }}</h1>
+      <h1>
+        {{ product.title }}
+        {% assign title_down = product.title | downcase %}
+        {% if handle == "scope" or handle == "tomb-index" or title_down contains "special edition" or title_down contains "triptych" %}
+          <img class="mark-dot" src="{{ 'cmyk-dot.png' | asset_url }}" alt="" width="11" height="11" />
+        {% endif %}
+      </h1>
       {% if product.available %}
         <p>{{ product.price | money }}</p>
       {% endif %}
@@ -48,6 +54,9 @@
 
   <div class="gallery" data-lightbox="{{ lightbox }}">
     {% if handle == "scope" %}
+      <figure class="spread spread--lead">
+        <img src="{{ 'scope-cover.png' | asset_url }}" alt="{{ product.title }}" />
+      </figure>
       <figure class="spread">
         <img src="{{ 'scope-spread-1.png' | asset_url }}" alt="Interior spread from Scope" />
         <span class="spread-mark" aria-hidden="true"></span>
