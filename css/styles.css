@@ -305,17 +305,22 @@ figure {
   object-fit: cover;
 }
 
-.catalog .cover-frame img,
-.more .cover-frame img {
+.catalog .cover-frame,
+.more .cover-frame {
   transform-origin: center;
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.item:hover .cover-frame img,
-.item:focus-within .cover-frame img,
-.more-item:hover .cover-frame img,
-.more-item:focus-within .cover-frame img {
-  transform: scale(1.25);
+.catalog .cover-frame img,
+.more .cover-frame img {
+  transition: filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.item:hover .cover-frame,
+.item:focus-within .cover-frame,
+.more-item:hover .cover-frame,
+.more-item:focus-within .cover-frame {
+  transform: scale(1.1);
 }
 
 .caption {
@@ -605,7 +610,7 @@ figure {
 
 .catalog .cover img,
 .more .cover img {
-  transition: filter 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .gallery .spread img {
