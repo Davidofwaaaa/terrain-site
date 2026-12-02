@@ -1,10 +1,20 @@
 {% assign handle = product.handle %}
+{% assign title_down = product.title | downcase %}
 {% if handle == "tomb-index" %}
   {% assign lightbox = "tomb" %}
+  {% assign hires = "tomb-index" %}
+  {% assign hires_images = "NDX_Cover_A.png,NDX_Spread_A.png,NDX_Spread_B.png,NDX_Spread_C.png,NDX_Spread_D.png,NDX_Spread_E.png,NDX_Spread_F.png,NDX_Spread_G.png,NDX_Spread_H.png,NDX_Cover_B.png" %}
 {% elsif handle == "scope" %}
   {% assign lightbox = "scope" %}
+  {% assign hires = "scope" %}
+  {% assign hires_images = "SCOPE_Cover_A_2400.png,SCOPE_010_011.png,SCOPE_024_025.png,SCOPE_068_069.png,SCOPE_112_113.png,SCOPE_140_141.png,SCOPE_142_143.png,SCOPE_170_171.png,SCOPE_172_173.png,SCOPE_Cover_B_2400.png" %}
+{% elsif handle == "scope-special-edition" or title_down contains "special edition" %}
+  {% assign lightbox = "scope" %}
+  {% assign hires = "scope-special-edition" %}
+  {% assign hires_images = "SCOPE_Onishi_Edition_Cover_A_2400.png,SCOPE_010_011.png,SCOPE_024_025.png,SCOPE_068_069.png,SCOPE_112_113.png,SCOPE_140_141.png,SCOPE_142_143.png,SCOPE_170_171.png,SCOPE_172_173.png,SCOPE_Onishi_Edition_Cover_B_2400.png" %}
 {% else %}
   {% assign lightbox = "plain" %}
+  {% assign hires = "" %}
 {% endif %}
 
 <div class="shell">
@@ -16,7 +26,6 @@
     <div class="title">
       <h1>
         {{ product.title }}
-        {% assign title_down = product.title | downcase %}
         {% if handle == "scope" or handle == "tomb-index" or title_down contains "special edition" or title_down contains "triptych" %}
           <img class="mark-dot" src="{{ 'cmyk-dot.png' | asset_url }}" alt="" width="11" height="11" />
         {% endif %}
@@ -49,12 +58,12 @@
   </div>
 
   <div class="gallery" data-lightbox="{{ lightbox }}">
-    {% if handle == "scope" %}
-      {% assign scope_images = "SCOPE_Cover_A_2400.png,SCOPE_010_011.png,SCOPE_024_025.png,SCOPE_068_069.png,SCOPE_112_113.png,SCOPE_140_141.png,SCOPE_142_143.png,SCOPE_170_171.png,SCOPE_172_173.png,SCOPE_Cover_B_2400.png" | split: "," %}
-      {% for name in scope_images %}
+    {% if hires != "" %}
+      {% assign names = hires_images | split: "," %}
+      {% for name in names %}
         <figure class="spread{% if forloop.first or forloop.last %} spread--cover{% endif %}">
           <img
-            src="https://davidofwaaaa.github.io/terrain-site/images/shop/hires/scope/{{ name }}"
+            src="https://davidofwaaaa.github.io/terrain-site/images/shop/hires/{{ hires }}/{{ name }}"
             alt="{{ product.title }}"
           />
         </figure>
