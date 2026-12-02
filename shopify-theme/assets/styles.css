@@ -516,7 +516,7 @@ figure {
   margin-left: auto;
 }
 
-.gallery .spread--cover {
+.gallery .spread.spread--cover {
   width: calc(1.4375 * (7 * var(--col) + 6 * var(--gutter)));
   margin-left: auto;
   margin-right: auto;
@@ -627,30 +627,16 @@ figure {
   transition: filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.catalog .cover.is-loading,
-.more .cover.is-loading,
-.gallery .spread.is-loading {
-  overflow: hidden;
-}
-
 .catalog .cover.is-loading img,
 .more .cover.is-loading img,
 .gallery .spread.is-loading img {
   filter: blur(36px);
   transition: none;
-}
-
-.catalog .cover.is-loading .cover-frame::after,
-.more .cover.is-loading .cover-frame::after,
-.gallery .spread.is-loading::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(to right, #000 0%, transparent 22%, transparent 78%, #000 100%),
-    linear-gradient(to bottom, #000 0%, transparent 26%, transparent 74%, #000 100%);
+  -webkit-mask-image: radial-gradient(ellipse 100% 100% at center, #000 8%, transparent 58%);
+  mask-image: radial-gradient(ellipse 100% 100% at center, #000 8%, transparent 58%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  mask-mode: alpha;
 }
 
 .loader {
@@ -671,8 +657,8 @@ figure {
 
 .loader-mark {
   display: block;
-  width: 262px;
-  max-width: 78%;
+  width: 183px;
+  max-width: 42%;
   height: auto;
   overflow: visible;
 }
@@ -1417,7 +1403,7 @@ html.enter-from-home::before {
     margin: calc(100 * var(--u)) 0 0;
   }
 
-  .gallery > .spread--cover {
+  .gallery > .spread.spread--cover {
     width: 100%;
     margin-left: 0;
     margin-right: 0;
