@@ -375,6 +375,17 @@ figure {
   line-height: 1;
 }
 
+.caption-add--timer {
+  width: auto;
+  height: 25px;
+  padding: 0 17.811px;
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 20px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
 .info {
   position: fixed;
   z-index: 4;
@@ -1376,6 +1387,14 @@ html.enter-from-home::before {
     margin: calc(7 * var(--u)) 0 0 calc(16 * var(--u));
     border-radius: calc(9 * var(--u));
     flex: none;
+  }
+
+  .caption-add--timer {
+    width: auto;
+    height: calc(25 * var(--u));
+    padding: 0 calc(17.811 * var(--u));
+    font-size: calc(13 * var(--u));
+    line-height: calc(20 * var(--u));
   }
 
   .gallery {

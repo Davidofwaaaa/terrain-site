@@ -46,13 +46,17 @@
             <img class="mark-dot" src="{{ 'cmyk-dot.png' | asset_url }}" alt="" width="11" height="11" />
           {% endif %}
         </span>
-        {% if product.available %}
+        {% if handle == "scope" and product.available == false %}
+          <span class="caption-price">Coming Soon</span>
+        {% elsif product.available %}
           <span class="caption-price">{{ product.price | money }}</span>
         {% else %}
           <span class="caption-price">Sold out</span>
         {% endif %}
       </span>
-      {% if product.available %}
+      {% if handle == "scope" and product.available == false %}
+        <button class="caption-add caption-add--timer" type="button" disabled data-countdown="2026-12-03T14:00:00+01:00" aria-label="Coming soon">00h:00m:00s</button>
+      {% elsif product.available %}
         <button class="caption-add" type="button" data-add data-variant="{{ product.selected_or_first_available_variant.id }}" aria-label="Add to cart">
           <svg width="10.751" height="10.751" viewBox="17.8113 7.12462 10.751 10.751" aria-hidden="true" focusable="false">
             <path d="M22.6204 7.12462H23.7532V11.9337H28.5623V13.0665H23.7532V17.8755H22.6204V13.0665H17.8113V11.9337H22.6204V7.12462Z" fill="#000" />
