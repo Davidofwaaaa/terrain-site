@@ -115,31 +115,27 @@
     return "€" + text.replace(/,00$/, "");
   }
 
-  var railCovers = {
-    "tomb-index": { cover: "tomb", src: "../images/shop/tomb.png", href: "tomb.html" },
-    scope: { cover: "scope", src: "../images/shop/scope-cover.png", href: "scope.html" },
-    pickpocket: { cover: "pickpocket", src: "../images/shop/pickpocket.png", href: "pickpocket.html" },
-    goldzone: { cover: "goldzone", src: "../images/shop/goldzone.png", href: "goldzone.html" },
+  var railPages = {
+    "tomb-index": "tomb.html",
+    scope: "scope.html",
+    pickpocket: "pickpocket.html",
+    goldzone: "goldzone.html",
   };
 
   function moreLink(product) {
-    var known = railCovers[product.handle];
+    var image = product.images && product.images[0] && product.images[0].src;
+    if (!image) return null;
     var variants = product.variants || [];
     var available = variants.some(function (variant) { return variant.available; });
-    var image = known
-      ? known.src
-      : (product.images && product.images[0] && product.images[0].src) || "";
     var link = document.createElement("a");
     link.className = "more-item";
-    link.href = known ? known.href : "https://shop.terra.in/products/" + product.handle;
+    link.href = railPages[product.handle] || "https://shop.terra.in/products/" + product.handle;
     var cover = document.createElement("span");
-    cover.className = "cover cover--" + (known ? known.cover : "product");
-    if (image) {
-      var img = document.createElement("img");
-      img.src = image;
-      img.alt = "";
-      cover.appendChild(img);
-    }
+    cover.className = "cover cover--product";
+    var img = document.createElement("img");
+    img.src = image;
+    img.alt = "";
+    cover.appendChild(img);
     var caption = document.createElement("span");
     caption.className = "more-caption";
     caption.textContent = available
@@ -170,7 +166,8 @@
           node.remove();
         });
         products.forEach(function (product) {
-          rail.appendChild(moreLink(product));
+          var link = moreLink(product);
+          if (link) rail.appendChild(link);
         });
       })
       .catch(function () {});

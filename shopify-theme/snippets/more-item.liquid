@@ -1,23 +1,7 @@
-{% if product.id %}
-  {% assign item_handle = product.handle %}
-  {% assign cover = "product" %}
-  {% assign src = product.featured_image | image_url: width: 800 %}
-  {% if item_handle == "tomb-index" %}
-    {% assign cover = "tomb" %}
-    {% assign src = "tomb.png" | asset_url %}
-  {% elsif item_handle == "scope" %}
-    {% assign cover = "scope" %}
-    {% assign src = "scope-cover.png" | asset_url %}
-  {% elsif item_handle == "pickpocket" %}
-    {% assign cover = "pickpocket" %}
-    {% assign src = "pickpocket.png" | asset_url %}
-  {% elsif item_handle == "goldzone" %}
-    {% assign cover = "goldzone" %}
-    {% assign src = "goldzone.png" | asset_url %}
-  {% endif %}
+{% if product.id and product.featured_image %}
   <a class="more-item" href="{{ product.url }}">
-    <span class="cover cover--{{ cover }}">
-      <img src="{{ src }}" alt="" />
+    <span class="cover cover--product">
+      <img src="{{ product.featured_image | image_url: width: 800 }}" alt="" />
     </span>
     <span class="more-caption">{% if product.available %}{{ product.title }}, {{ product.price | money }}{% else %}{{ product.title }}{% endif %}</span>
   </a>
