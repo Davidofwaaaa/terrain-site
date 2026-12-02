@@ -3,7 +3,7 @@
 {% if handle == "tomb-index" %}
   {% assign lightbox = "tomb" %}
   {% assign hires = "tomb-index" %}
-  {% assign hires_images = "NDX_Cover_A.png,NDX_Spread_A.png,NDX_Spread_B.png,NDX_Spread_C.png,NDX_Spread_D.png,NDX_Spread_E.png,NDX_Spread_F.png,NDX_Spread_G.png,NDX_Spread_H.png,NDX_Cover_B.png" %}
+  {% assign hires_images = "NDX_Cover_A.png,NDX_Spread_A.png,NDX_Spread_B.png,NDX_Spread_C.png,NDX_Spread_D.png,NDX_Spread_E.png,NDX_Spread_F.png,NDX_Spread_G.png,NDX_Spread_H.png,NDX_Spread_I.png,NDX_Cover_B.png" %}
 {% elsif handle == "scope" %}
   {% assign lightbox = "scope" %}
   {% assign hires = "scope" %}
@@ -12,6 +12,10 @@
   {% assign lightbox = "scope" %}
   {% assign hires = "scope-special-edition" %}
   {% assign hires_images = "SCOPE_Onishi_Edition_Cover_A_2400.png,SCOPE_010_011.png,SCOPE_024_025.png,SCOPE_068_069.png,SCOPE_112_113.png,SCOPE_140_141.png,SCOPE_142_143.png,SCOPE_170_171.png,SCOPE_172_173.png,SCOPE_Onishi_Edition_Cover_B_2400.png" %}
+{% elsif handle == "goldzone" %}
+  {% assign lightbox = "plain" %}
+  {% assign hires = "goldzone" %}
+  {% assign hires_images = "GZ_Cover_A.png,GZ_Int_A.png,GZ_Int_B.png,GZ_Int_C.png,GZ_Int_D.png,GZ_Cover_B.png" %}
 {% elsif handle == "series-print-triptych" or title_down contains "triptych" %}
   {% assign lightbox = "plain" %}
   {% assign hires = "series-print-triptych" %}

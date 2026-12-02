@@ -290,6 +290,34 @@ figure {
   height: 78.9137%;
 }
 
+.catalog .cover--product .cover-frame {
+  left: 15%;
+  top: 12%;
+  width: 70%;
+  height: 76%;
+}
+
+.more .cover-frame img {
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  object-fit: cover;
+}
+
+.catalog .cover-frame img,
+.more .cover-frame img {
+  transform-origin: center;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.item:hover .cover-frame img,
+.item:focus-within .cover-frame img,
+.more-item:hover .cover-frame img,
+.more-item:focus-within .cover-frame img {
+  transform: scale(1.25);
+}
+
 .caption {
   display: flex;
   align-items: center;
@@ -559,12 +587,12 @@ figure {
   overflow: visible;
 }
 
-.more .cover--product img {
+.more .cover-frame {
   z-index: 0;
-  width: 84%;
-  height: 84%;
   left: 8%;
   top: 8%;
+  width: 84%;
+  height: 84%;
 }
 
 .more .corners {
@@ -573,6 +601,87 @@ figure {
 
 .more .corners .c path {
   vector-effect: non-scaling-stroke;
+}
+
+.catalog .cover img,
+.more .cover img {
+  transition: filter 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gallery .spread img {
+  transition: filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.catalog .cover.is-loading,
+.more .cover.is-loading,
+.gallery .spread.is-loading {
+  overflow: hidden;
+}
+
+.catalog .cover.is-loading img,
+.more .cover.is-loading img,
+.gallery .spread.is-loading img {
+  filter: blur(72px);
+}
+
+.loader {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.loader.is-leaving {
+  opacity: 0;
+}
+
+.loader-mark {
+  display: block;
+  width: 374px;
+  max-width: 78%;
+  height: auto;
+  overflow: visible;
+}
+
+.loader-block {
+  opacity: 0;
+  animation: loader-block 3.6s linear infinite;
+}
+
+.loader-block:nth-child(2) { animation-delay: 0.15s; }
+.loader-block:nth-child(3) { animation-delay: 0.3s; }
+.loader-block:nth-child(4) { animation-delay: 0.45s; }
+.loader-block:nth-child(5) { animation-delay: 0.6s; }
+.loader-block:nth-child(6) { animation-delay: 0.75s; }
+.loader-block:nth-child(7) { animation-delay: 0.9s; }
+.loader-block:nth-child(8) { animation-delay: 1.05s; }
+
+@keyframes loader-block {
+  0%,
+  2% { opacity: 0; }
+  5%,
+  47% { opacity: 1; }
+  52%,
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-block {
+    animation: none;
+    opacity: 1;
+  }
+
+  .catalog .cover img,
+  .gallery .spread img,
+  .more .cover img,
+  .loader {
+    transition: none;
+  }
 }
 
 .more-item:first-of-type {

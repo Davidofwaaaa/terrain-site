@@ -27,7 +27,9 @@
           </g>
         </g>
       </svg>
-      <img src="{{ product.featured_image | image_url: width: 800 }}" alt="" />
+      <span class="cover-frame">
+        <img src="{{ product.featured_image | image_url: width: 800 }}" alt="" />
+      </span>
     </span>
     <span class="more-caption">{% if product.available %}{{ product.title }}, {{ product.price | money }}{% else %}{{ product.title }}{% endif %}</span>
   </a>

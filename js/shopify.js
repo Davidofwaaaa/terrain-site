@@ -133,10 +133,13 @@
     var cover = document.createElement("span");
     cover.className = "cover cover--product";
     cover.insertAdjacentHTML("beforeend", '<svg class="corners" viewBox="0 0 478 626" fill="none" aria-hidden="true"><g transform="translate(0 0)"><g class="c c-tl"><path d="M22 1H10A9 9 0 0 0 1 10"/><path d="M1 22V10A9 9 0 0 1 10 1"/></g></g><g transform="translate(478 0) scale(-1 1)"><g class="c c-tr"><path d="M22 1H10A9 9 0 0 0 1 10"/><path d="M1 22V10A9 9 0 0 1 10 1"/></g></g><g transform="translate(0 626) scale(1 -1)"><g class="c c-bl"><path d="M22 1H10A9 9 0 0 0 1 10"/><path d="M1 22V10A9 9 0 0 1 10 1"/></g></g><g transform="translate(478 626) scale(-1 -1)"><g class="c c-br"><path d="M22 1H10A9 9 0 0 0 1 10"/><path d="M1 22V10A9 9 0 0 1 10 1"/></g></g></svg>');
+    var frame = document.createElement("span");
+    frame.className = "cover-frame";
     var img = document.createElement("img");
     img.src = image;
     img.alt = "";
-    cover.appendChild(img);
+    frame.appendChild(img);
+    cover.appendChild(frame);
     var caption = document.createElement("span");
     caption.className = "more-caption";
     caption.textContent = available
