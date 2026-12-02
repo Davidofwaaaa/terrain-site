@@ -144,6 +144,14 @@
         subtitle.textContent = lines.subtitle;
         copy.append(subtitle);
       }
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "cart-remove";
+      remove.textContent = "Remove";
+      remove.addEventListener("click", function () {
+        setQty(item.id, 0);
+      });
+      copy.append(remove);
       var qty = document.createElement("div");
       qty.className = "cart-qty";
       var dec = document.createElement("button");
