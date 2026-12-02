@@ -454,7 +454,7 @@ figure {
   grid-row: 1;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: calc(200 * 100vw / var(--frame));
   margin-top: 3px;
 }
 
