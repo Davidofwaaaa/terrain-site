@@ -1,27 +1,13 @@
-{% if product.id %}
+{% if product.id and product.featured_image %}
   {% assign handle = product.handle %}
-  {% assign cover = "product" %}
   {% assign src = product.featured_image | image_url: width: 1200 %}
-  {% if handle == "tomb-index" %}
-    {% assign cover = "tomb" %}
-    {% assign src = "tomb.png" | asset_url %}
-  {% elsif handle == "scope" %}
-    {% assign cover = "scope" %}
-    {% assign src = "scope-cover.png" | asset_url %}
-  {% elsif handle == "pickpocket" %}
-    {% assign cover = "pickpocket" %}
-    {% assign src = "pickpocket.png" | asset_url %}
-  {% elsif handle == "goldzone" %}
-    {% assign cover = "goldzone" %}
-    {% assign src = "goldzone.png" | asset_url %}
-  {% endif %}
   {% assign title_down = product.title | downcase %}
   {% assign show_mark = false %}
   {% if handle == "scope" or handle == "tomb-index" or title_down contains "special edition" or title_down contains "triptych" %}
     {% assign show_mark = true %}
   {% endif %}
   <article class="item">
-    <a class="cover cover--{{ cover }}" href="{{ product.url }}">
+    <a class="cover cover--product" href="{{ product.url }}">
       <svg class="corners" viewBox="0 0 478 626" fill="none" aria-hidden="true">
         <g transform="translate(0 0)">
           <g class="c c-tl">

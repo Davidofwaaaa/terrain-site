@@ -41,28 +41,7 @@
     return line;
   }
 
-  var covers = {
-    "tomb-index": "tomb.png",
-    scope: "scope-cover.png",
-    pickpocket: "pickpocket.png",
-    goldzone: "goldzone.png",
-  };
-
-  function asset(name) {
-    var script = document.querySelector("script[src*='cart.js']");
-    if (!script) return name;
-    return new URL(name, script.src).href.split("?")[0];
-  }
-
-  function itemHandle(item) {
-    if (item.handle) return item.handle;
-    var match = String(item.url || "").match(/\/products\/([^/?#]+)/);
-    return match ? match[1] : "";
-  }
-
   function itemImage(item) {
-    var cover = covers[itemHandle(item)];
-    if (cover) return asset(cover);
     if (item.featured_image && item.featured_image.url) return item.featured_image.url;
     if (typeof item.image === "string" && item.image) return item.image;
     if (item.image && item.image.url) return item.image.url;
