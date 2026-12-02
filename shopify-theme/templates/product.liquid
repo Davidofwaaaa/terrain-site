@@ -49,16 +49,28 @@
   </div>
 
   <div class="gallery" data-lightbox="{{ lightbox }}">
-    {% for image in product.images %}
-      <figure class="spread">
-        <img
-          src="{{ image | image_url: width: image.width }}"
-          alt="{{ image.alt | default: product.title | escape }}"
-          width="{{ image.width }}"
-          height="{{ image.height }}"
-        />
-      </figure>
-    {% endfor %}
+    {% if handle == "scope" %}
+      {% assign scope_images = "SCOPE_Cover_A_2400.png,SCOPE_010_011.png,SCOPE_024_025.png,SCOPE_068_069.png,SCOPE_112_113.png,SCOPE_140_141.png,SCOPE_142_143.png,SCOPE_170_171.png,SCOPE_172_173.png,SCOPE_Cover_B_2400.png" | split: "," %}
+      {% for name in scope_images %}
+        <figure class="spread{% if forloop.first or forloop.last %} spread--cover{% endif %}">
+          <img
+            src="https://davidofwaaaa.github.io/terrain-site/images/shop/hires/scope/{{ name }}"
+            alt="{{ product.title }}"
+          />
+        </figure>
+      {% endfor %}
+    {% else %}
+      {% for image in product.images %}
+        <figure class="spread">
+          <img
+            src="{{ image | image_url: width: image.width }}"
+            alt="{{ image.alt | default: product.title | escape }}"
+            width="{{ image.width }}"
+            height="{{ image.height }}"
+          />
+        </figure>
+      {% endfor %}
+    {% endif %}
   </div>
 
   <aside class="more">
