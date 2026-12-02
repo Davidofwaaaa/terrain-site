@@ -12,6 +12,11 @@
   {% assign lightbox = "scope" %}
   {% assign hires = "scope-special-edition" %}
   {% assign hires_images = "SCOPE_Onishi_Edition_Cover_A_2400.png,SCOPE_010_011.png,SCOPE_024_025.png,SCOPE_068_069.png,SCOPE_112_113.png,SCOPE_140_141.png,SCOPE_142_143.png,SCOPE_170_171.png,SCOPE_172_173.png,SCOPE_Onishi_Edition_Cover_B_2400.png" %}
+{% elsif handle == "series-print-triptych" or title_down contains "triptych" %}
+  {% assign lightbox = "plain" %}
+  {% assign hires = "series-print-triptych" %}
+  {% assign hires_images = "Series_Poster_P1.png.webp,Series_Poster_P2.png.webp,Series_Poster_P3.png.webp" %}
+  {% assign hires_layout = "viewport" %}
 {% else %}
   {% assign lightbox = "plain" %}
   {% assign hires = "" %}
@@ -57,11 +62,20 @@
     {% render "product-copy", product: product %}
   </div>
 
-  <div class="gallery" data-lightbox="{{ lightbox }}">
+  <div class="gallery{% if hires_layout == "viewport" %} gallery--viewport{% endif %}" data-lightbox="{{ lightbox }}">
     {% if hires != "" %}
       {% assign names = hires_images | split: "," %}
       {% for name in names %}
-        <figure class="spread{% if forloop.first or forloop.last %} spread--cover{% endif %}">
+        {% if hires_layout != "viewport" %}
+          {% if forloop.first or forloop.last %}
+            {% assign spread_class = "spread spread--cover" %}
+          {% else %}
+            {% assign spread_class = "spread" %}
+          {% endif %}
+        {% else %}
+          {% assign spread_class = "spread" %}
+        {% endif %}
+        <figure class="{{ spread_class }}">
           <img
             src="https://davidofwaaaa.github.io/terrain-site/images/shop/hires/{{ hires }}/{{ name }}"
             alt="{{ product.title }}"
