@@ -1,8 +1,4 @@
 {% assign handle = product.handle %}
-{% assign cover = handle %}
-{% if handle == "tomb-index" %}
-  {% assign cover = "tomb" %}
-{% endif %}
 {% if handle == "tomb-index" %}
   {% assign lightbox = "tomb" %}
 {% elsif handle == "scope" %}
@@ -53,34 +49,16 @@
   </div>
 
   <div class="gallery" data-lightbox="{{ lightbox }}">
-    {% if handle == "scope" %}
-      <figure class="spread spread--lead">
-        <img src="{{ 'scope-cover.png' | asset_url }}" alt="{{ product.title }}" />
-      </figure>
+    {% for image in product.images %}
       <figure class="spread">
-        <img src="{{ 'scope-spread-1.png' | asset_url }}" alt="Interior spread from Scope" />
-        <span class="spread-mark" aria-hidden="true"></span>
+        <img
+          src="{{ image | image_url: width: 2000 }}"
+          alt="{{ image.alt | default: product.title | escape }}"
+          width="{{ image.width }}"
+          height="{{ image.height }}"
+        />
       </figure>
-      <figure class="spread">
-        <img src="{{ 'scope-spread-2.png' | asset_url }}" alt="Interior spread from Scope" />
-      </figure>
-    {% elsif handle == "tomb-index" %}
-      <span class="cover cover--tomb">
-        <img src="{{ 'tomb.png' | asset_url }}" alt="{{ product.title }}" />
-      </span>
-    {% elsif handle == "pickpocket" %}
-      <span class="cover cover--pickpocket">
-        <img src="{{ 'pickpocket.png' | asset_url }}" alt="{{ product.title }}" />
-      </span>
-    {% elsif handle == "goldzone" %}
-      <span class="cover cover--goldzone">
-        <img src="{{ 'goldzone.png' | asset_url }}" alt="{{ product.title }}" />
-      </span>
-    {% elsif product.featured_image %}
-      <span class="cover cover--product">
-        <img src="{{ product.featured_image | image_url: width: 1200 }}" alt="{{ product.title }}" />
-      </span>
-    {% endif %}
+    {% endfor %}
   </div>
 
   <aside class="more">
