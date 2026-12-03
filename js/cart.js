@@ -74,6 +74,22 @@
     return { title: name.toUpperCase(), subtitle: "" };
   }
 
+  function lineTitle(raw) {
+    var lines = productLines(raw);
+    if (lines.subtitle && lines.subtitle.charAt(0) === "[") return lines.title + " " + lines.subtitle;
+    return lines.title;
+  }
+
+  function removeButton(onClick) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "cart-remove";
+    button.setAttribute("aria-label", "Remove");
+    button.innerHTML = '<svg width="10.7509" height="10.7509" viewBox="0 0 10.7509 10.7509" aria-hidden="true"><path d="M4.80906 0H5.94186V4.80906H10.7509V5.94186H5.94186V10.7509H4.80906V5.94186H0V4.80906H4.80906V0Z" fill="currentColor"/></svg>';
+    button.addEventListener("click", onClick);
+    return button;
+  }
+
   function setQty(id, next) {
     var items = read().filter(function (entry) {
       return entry.id !== id || next > 0;
@@ -104,15 +120,6 @@
     head.append(heading, close);
     panel.append(head, rule());
 
-    var columns = document.createElement("div");
-    columns.className = "cart-columns";
-    var productLabel = document.createElement("span");
-    productLabel.textContent = "Product";
-    var quantityLabel = document.createElement("span");
-    quantityLabel.textContent = "Quantity";
-    columns.append(productLabel, quantityLabel);
-    panel.append(columns, rule());
-
     var list = document.createElement("div");
     list.className = "cart-items";
 
@@ -128,6 +135,15 @@
     items.forEach(function (item) {
       var row = document.createElement("div");
       row.className = "cart-row";
+
+      var line = document.createElement("div");
+      line.className = "cart-line";
+      var title = document.createElement("p");
+      title.className = "cart-name";
+      title.textContent = lineTitle(item.title);
+      line.append(title, removeButton(function () { setQty(item.id, 0); }));
+      row.append(line);
+
       if (item.image) {
         var image = document.createElement("img");
         image.src = item.image;
@@ -138,25 +154,11 @@
         blank.className = "cart-thumb";
         row.append(blank);
       }
-      var copy = document.createElement("div");
-      copy.className = "cart-copy";
-      var lines = productLines(item.title);
-      var title = document.createElement("p");
-      title.textContent = lines.title;
-      copy.append(title);
-      if (lines.subtitle) {
-        var subtitle = document.createElement("p");
-        subtitle.textContent = lines.subtitle;
-        copy.append(subtitle);
-      }
-      var remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "cart-remove";
-      remove.textContent = "Remove";
-      remove.addEventListener("click", function () {
-        setQty(item.id, 0);
-      });
-      copy.append(remove);
+
+      var qtyCol = document.createElement("div");
+      var qtyLabel = document.createElement("span");
+      qtyLabel.className = "cart-label";
+      qtyLabel.textContent = "Qty";
       var qty = document.createElement("div");
       qty.className = "cart-qty";
       var dec = document.createElement("button");
@@ -176,7 +178,18 @@
         setQty(item.id, item.qty + 1);
       });
       qty.append(dec, value, inc);
-      row.append(copy, qty);
+      qtyCol.append(qtyLabel, qty);
+
+      var priceCol = document.createElement("div");
+      var priceLabel = document.createElement("span");
+      priceLabel.className = "cart-label";
+      priceLabel.textContent = "Price";
+      var price = document.createElement("span");
+      price.className = "cart-price";
+      price.textContent = item.priceLabel || "";
+      priceCol.append(priceLabel, price);
+
+      row.append(qtyCol, priceCol);
       list.append(row, rule());
     });
     panel.append(list);

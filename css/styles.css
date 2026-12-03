@@ -800,40 +800,66 @@ figure {
 
 .cart-row {
   display: grid;
-  grid-template-columns: calc(86 * 100vw / var(--frame)) minmax(9.5em, 1fr) 64px;
-  column-gap: 16px;
+  grid-template-columns: 76px 1fr 1fr;
+  column-gap: 18px;
   align-items: start;
-  padding: 20px 0 8px;
+  padding: 9px 0 14px;
+}
+
+.cart-line {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+
+.cart-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: break-word;
 }
 
 .cart-row img,
 .cart-thumb {
-  width: calc(76 * 100vw / var(--frame));
-  height: calc(105 * 100vw / var(--frame));
-  margin-top: 6px;
+  display: block;
+  width: 76px;
+  height: 105px;
+  margin: 0;
   object-fit: cover;
   background: #111;
 }
 
-.cart-copy {
-  min-width: 0;
-  overflow-wrap: break-word;
+.cart-label {
+  display: block;
+  margin: 0 0 6px;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 18px;
 }
 
-.cart-copy p + p {
-  margin-top: 0;
+.cart-price {
+  display: block;
+  line-height: 18px;
 }
 
 .cart-remove {
-  display: block;
-  margin-top: 36px;
+  display: flex;
+  flex: 0 0 15px;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
   padding: 0;
   color: rgba(255, 255, 255, 0.7);
-  font: inherit;
-  font-weight: 300;
-  text-align: left;
-  text-decoration: none;
   transition: color 160ms ease;
+}
+
+.cart-remove svg {
+  display: block;
+  transform: rotate(-45deg);
 }
 
 .cart-remove:hover {
@@ -842,11 +868,10 @@ figure {
 
 .cart-qty {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 7px;
-  width: 64px;
+  width: auto;
   margin: 0;
-  flex-shrink: 0;
 }
 
 .cart-qty button,
@@ -1163,15 +1188,9 @@ html.enter-from-home::before {
     padding: 43px 24px 24px;
   }
 
-  .cart-columns span:last-child,
-  .cart-qty {
-    width: 64px;
-    margin-right: 0;
-  }
-
   .cart-row {
-    grid-template-columns: 86px minmax(9.5em, 1fr) 64px;
-    column-gap: 16px;
+    grid-template-columns: 76px 1fr 1fr;
+    column-gap: 18px;
   }
 
   .cart-row img,
