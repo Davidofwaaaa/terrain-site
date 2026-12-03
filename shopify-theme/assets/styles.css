@@ -1150,22 +1150,20 @@ figure {
   height: 294px;
 }
 
-.lightbox-logo--goldzone,
-.lightbox-logo--pickpocket {
+.lightbox-logo--goldzone {
   left: 50%;
   top: 50%;
+  width: 1256px;
+  height: 984px;
   transform: translate(-50%, -50%);
   object-fit: contain;
 }
 
-.lightbox-logo--goldzone {
-  width: 1256px;
-  height: 984px;
-}
-
 .lightbox-logo--pickpocket {
-  width: 984px;
-  height: 984px;
+  left: 12px;
+  top: 10px;
+  width: 1897.52px;
+  height: 948.76px;
 }
 
 .lightbox--scope .lightbox-photo,

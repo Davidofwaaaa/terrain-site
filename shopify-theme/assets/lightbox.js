@@ -44,7 +44,7 @@
 
   var pickLogo = document.createElement("img");
   pickLogo.className = "lightbox-logo lightbox-logo--pickpocket";
-  pickLogo.src = asset("pickpocket-logo.png");
+  pickLogo.src = asset("pickpocket-logo.svg");
   pickLogo.alt = "";
   pickLogo.hidden = variant !== "pickpocket";
 
