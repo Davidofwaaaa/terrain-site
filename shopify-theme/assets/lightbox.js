@@ -36,6 +36,18 @@
   tombLogo.alt = "";
   tombLogo.hidden = variant !== "tomb";
 
+  var goldLogo = document.createElement("img");
+  goldLogo.className = "lightbox-logo lightbox-logo--goldzone";
+  goldLogo.src = asset("goldzone-logo.png");
+  goldLogo.alt = "";
+  goldLogo.hidden = variant !== "goldzone";
+
+  var pickLogo = document.createElement("img");
+  pickLogo.className = "lightbox-logo lightbox-logo--pickpocket";
+  pickLogo.src = asset("pickpocket-logo.png");
+  pickLogo.alt = "";
+  pickLogo.hidden = variant !== "pickpocket";
+
   var photo = document.createElement("img");
   photo.className = "lightbox-photo";
   photo.alt = "";
@@ -52,7 +64,7 @@
   var count = document.createElement("p");
   count.className = "lightbox-count";
 
-  frame.append(scopeLogo, tombLogo, photo, close, count);
+  frame.append(scopeLogo, tombLogo, goldLogo, pickLogo, photo, close, count);
   lightbox.append(frame);
   document.body.append(lightbox);
 

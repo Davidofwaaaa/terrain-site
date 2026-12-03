@@ -1138,8 +1138,28 @@ figure {
   height: 294px;
 }
 
+.lightbox-logo--goldzone,
+.lightbox-logo--pickpocket {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+}
+
+.lightbox-logo--goldzone {
+  width: 1680px;
+  height: 1317px;
+}
+
+.lightbox-logo--pickpocket {
+  width: 1500px;
+  height: 1500px;
+}
+
 .lightbox--scope .lightbox-photo,
-.lightbox--plain .lightbox-photo {
+.lightbox--plain .lightbox-photo,
+.lightbox--goldzone .lightbox-photo,
+.lightbox--pickpocket .lightbox-photo {
   left: 284px;
   top: 48px;
   width: 1343px;
@@ -1163,8 +1183,16 @@ figure {
   padding: 0;
   background: none;
   border: 0;
+  outline: none;
+  box-shadow: none;
   line-height: 0;
   cursor: pointer;
+}
+
+.lightbox-close:focus,
+.lightbox-close:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .lightbox--tomb .lightbox-close {
