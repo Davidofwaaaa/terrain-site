@@ -46,8 +46,11 @@
     <div class="title">
       <h1>
         {{ product.title }}
-        {% if handle == "scope" or handle == "tomb-index" or title_down contains "special edition" or title_down contains "triptych" %}
-          <img class="mark-dot" src="{{ 'cmyk-dot.png' | asset_url }}" alt="" width="11" height="11" />
+        {% if handle == "scope" or handle == "scope-special-edition" or handle == "tomb-index" or handle == "series-print-triptych" or title_down contains "special edition" or title_down contains "onishi" or title_down contains "triptych" %}
+          <span class="mark-dot">
+            <img src="{{ 'terrain6-roundel.png' | asset_url }}" alt="" width="11" height="11" />
+            <span class="mark-dot-label">terrain6</span>
+          </span>
         {% endif %}
       </h1>
       {% if product.available %}
