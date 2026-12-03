@@ -41,6 +41,8 @@
       <span>Cart</span>
       <span data-cart-count>( 0 )</span>
     </a>
+    <div class="info-scroll">
+    <div class="info-head">
     <div class="title">
       <h1>
         {{ product.title }}
@@ -72,7 +74,11 @@
         <button class="add" type="button" disabled>Sold Out</button>
       {% endif %}
     </div>
-    {% render "product-copy", product: product %}
+    </div>
+    <div class="info-copy">
+      {% render "product-copy", product: product %}
+    </div>
+    </div>
   </div>
 
   <div class="gallery{% if hires_layout == "viewport" %} gallery--viewport{% endif %}" data-lightbox="{{ lightbox }}">

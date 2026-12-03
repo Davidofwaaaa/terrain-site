@@ -387,6 +387,7 @@ figure {
   position: fixed;
   z-index: 4;
   top: 45px;
+  bottom: 0;
   left: var(--margin);
   width: var(--measure);
   background: #000;
@@ -394,8 +395,42 @@ figure {
   grid-row: 1;
   display: grid;
   grid-template-columns: repeat(4, var(--col));
+  grid-template-rows: minmax(0, 1fr);
   column-gap: var(--gutter);
   align-content: start;
+}
+
+.info-scroll {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-content: start;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 48px;
+}
+
+.info-head,
+.info-copy {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-content: start;
+}
+
+.info-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-top: 76px;
+  background: #000;
+}
+
+.info-copy {
+  position: relative;
+  z-index: 1;
 }
 
 .title {
@@ -404,7 +439,7 @@ figure {
   justify-content: space-between;
   align-items: baseline;
   width: var(--measure);
-  margin: 76px 0 0;
+  margin: 0;
 }
 
 .title h1,
@@ -1232,6 +1267,17 @@ html.enter-from-home::before {
     background: transparent;
   }
 
+  .info-scroll,
+  .info-head,
+  .info-copy {
+    display: block;
+    position: static;
+    overflow: visible;
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+  }
+
   .gallery.gallery--viewport {
     margin-top: 0;
   }
@@ -1481,7 +1527,19 @@ html.enter-from-home::before {
     padding-bottom: calc(24 * var(--u));
   }
 
-  .info > .rule {
+  .info-scroll {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .info-head,
+  .info-copy {
+    display: contents;
+  }
+
+  .info .rule:not(.specs-rule) {
     order: -1;
     width: 100%;
     margin: 0;
