@@ -25,7 +25,7 @@
 }
 
 html[data-theme="light"] {
-  --bg: #ffffff;
+  --bg: #e8eaf0;
   --ink: #000000;
   --ink-dim: rgba(0, 0, 0, 0.7);
   --line-dim: rgba(0, 0, 0, 0.4);

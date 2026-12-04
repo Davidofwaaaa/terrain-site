@@ -7,7 +7,7 @@
     else delete root.dataset.theme;
 
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", light ? "#ffffff" : "#000000");
+    if (meta) meta.setAttribute("content", light ? "#e8eaf0" : "#000000");
 
     var buttons = document.querySelectorAll("[data-theme-set]");
     for (var i = 0; i < buttons.length; i++) {
