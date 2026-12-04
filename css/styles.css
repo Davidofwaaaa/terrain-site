@@ -305,6 +305,11 @@ html[data-theme="light"] .theme-switch button[data-theme-set="light"] {
   margin-left: -13.25%;
 }
 
+.catalog .corners {
+  left: 10.4743%;
+  width: 79.0514%;
+}
+
 .corners {
   position: absolute;
   z-index: 25;
@@ -1430,6 +1435,11 @@ html.enter-from-home::before {
   .catalog .cover {
     width: 100%;
     margin-left: 0;
+  }
+
+  .catalog .corners {
+    left: 0;
+    width: 100%;
   }
 
   .info,
