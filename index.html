@@ -9,6 +9,15 @@
       content="Terrain is a studio for design and research led by David Rudnick, located in Ghent, Belgium, since 2018."
     />
     <meta name="theme-color" content="#000000" />
+    <script>
+      try {
+        if (localStorage.getItem("terrain-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute("content", "#ffffff");
+        }
+      } catch (error) {}
+    </script>
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
@@ -18,10 +27,16 @@
 
     <div class="shell">
       <div class="intro">
+        <div class="mast">
         <a class="cart" href="#cart" data-cart-open>
           <span>Cart</span>
           <span data-cart-count>( 0 )</span>
         </a>
+        <div class="theme-switch" role="group" aria-label="Color mode">
+          <button type="button" data-theme-set="dark" aria-pressed="true" aria-label="Dark mode"></button>
+          <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Light mode"></button>
+        </div>
+        </div>
         <p class="blurb">© terrain 2026<br /><br />All that is solid.</p>
       </div>
 
@@ -244,6 +259,7 @@
     <script src="js/shopify.js"></script>
     <script src="js/cart.js?v=6"></script>
     <script src="js/transition.js"></script>
+    <script src="js/theme.js"></script>
     <script src="js/loader.js?v=1"></script>
   </body>
 </html>

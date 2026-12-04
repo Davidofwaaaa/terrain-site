@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{{ page_title }}{% unless page_title contains shop.name %} — {{ shop.name }}{% endunless %}</title>
     <meta name="theme-color" content="#000000" />
+    <script>
+      try {
+        if (localStorage.getItem("terrain-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute("content", "#ffffff");
+        }
+      } catch (error) {}
+    </script>
     {{ content_for_header }}
     <link rel="stylesheet" href="{{ 'styles.css' | asset_url }}" />
     <script>
@@ -21,6 +30,7 @@
       <img src="{{ 'mark.svg' | asset_url }}" alt="{{ shop.name }}" />
     </a>
     {{ content_for_layout }}
+    <script src="{{ 'theme.js' | asset_url }}"></script>
     <script src="{{ 'cart.js' | asset_url }}"></script>
     <script src="{{ 'transition.js' | asset_url }}"></script>
     <script src="{{ 'lightbox.js' | asset_url }}"></script>

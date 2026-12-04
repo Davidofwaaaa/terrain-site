@@ -7,13 +7,18 @@
 {% if product.description != blank %}
   {% capture nl %}
 {% endcapture %}
-  {% assign source = product.description
-    | replace: '<br />', '[[BR]]'
-    | replace: '<br/>', '[[BR]]'
-    | replace: '<br>', '[[BR]]'
+  {% assign source = product.description | replace: nl, '' %}
+  {% assign source = source
+    | replace: '<br', '[[BR]]<br'
     | replace: '</p>', '[[BR]]'
     | replace: '</div>', '[[BR]]'
     | replace: '</li>', '[[BR]]'
+    | replace: '</h1>', '[[BR]]'
+    | replace: '</h2>', '[[BR]]'
+    | replace: '</h3>', '[[BR]]'
+    | replace: '</h4>', '[[BR]]'
+    | replace: '</h5>', '[[BR]]'
+    | replace: '</h6>', '[[BR]]'
     | replace: '</a>', '[[/LINK]]'
   %}
   {% assign parts = source | split: '<a ' %}
@@ -61,17 +66,29 @@
   {% assign mode = 'prose' %}
   {% assign prose = '' %}
   {% assign rows = '' %}
+  {% assign gap = 0 %}
   {% for line in lines %}
     {% assign clean = line | strip %}
+    {% if clean == '&nbsp;' %}
+      {% assign clean = '' %}
+    {% endif %}
     {% if clean == 'Specs' or clean == 'SPECS' or clean == 'specs' %}
       {% assign mode = 'specs' %}
-    {% elsif clean != blank %}
-      {% if mode == 'prose' %}
-        {% if prose != blank %}
+      {% assign gap = 0 %}
+    {% elsif mode == 'prose' and clean == blank %}
+      {% if prose != blank %}
+        {% assign gap = gap | plus: 1 %}
+      {% endif %}
+    {% elsif mode == 'prose' %}
+      {% if prose != blank %}
+        {% assign breaks = gap | plus: 1 %}
+        {% for i in (1..breaks) %}
           {% assign prose = prose | append: nl %}
-        {% endif %}
-        {% assign prose = prose | append: clean %}
-      {% elsif clean contains ':' %}
+        {% endfor %}
+      {% endif %}
+      {% assign prose = prose | append: clean %}
+      {% assign gap = 0 %}
+    {% elsif clean != blank and clean contains ':' %}
         {% assign label = clean | split: ':' | first | strip %}
         {% assign value = clean | remove_first: label | remove_first: ':' | strip %}
         {% assign rows = rows | append: label | append: '|||' | append: value | append: '###' %}
@@ -83,7 +100,6 @@
           | append: '###@@END'
           | remove: '@@END'
         %}
-      {% endif %}
     {% endif %}
   {% endfor %}
   {% if prose != blank %}

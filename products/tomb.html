@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tomb Series. Terrain</title>
     <meta name="theme-color" content="#000000" />
+    <script>
+      try {
+        if (localStorage.getItem("terrain-theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute("content", "#ffffff");
+        }
+      } catch (error) {}
+    </script>
     <link rel="stylesheet" href="../css/styles.css" />
     <script>
       try {
@@ -22,10 +31,16 @@
 
     <div class="shell">
       <div class="info">
+        <div class="mast">
         <a class="cart" href="#cart" data-cart-open>
           <span>Cart</span>
           <span data-cart-count>( 0 )</span>
         </a>
+        <div class="theme-switch" role="group" aria-label="Color mode">
+          <button type="button" data-theme-set="dark" aria-pressed="true" aria-label="Dark mode"></button>
+          <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Light mode"></button>
+        </div>
+        </div>
         <div class="info-scroll">
         <div class="info-head">
         <div class="title">
@@ -98,6 +113,7 @@
     <script src="../js/shopify.js?v=7"></script>
     <script src="../js/cart.js?v=6"></script>
     <script src="../js/lightbox.js?v=8"></script>
+    <script src="../js/theme.js"></script>
     <script src="../js/loader.js?v=1"></script>
   </body>
 </html>

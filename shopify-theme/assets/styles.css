@@ -12,9 +12,28 @@
   --measure: calc(4 * var(--col) + 3 * var(--gutter));
   --bg: #000000;
   --ink: #ffffff;
+  --ink-dim: rgba(255, 255, 255, 0.7);
+  --line-dim: rgba(255, 255, 255, 0.4);
+  --fill: rgba(255, 255, 255, 0.7);
+  --fill-solid: #ffffff;
+  --fill-ink: #000000;
+  --thumb: #111111;
+  color-scheme: dark;
   --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --type: 12px;
   --leading: 15px;
+}
+
+html[data-theme="light"] {
+  --bg: #ffffff;
+  --ink: #000000;
+  --ink-dim: rgba(0, 0, 0, 0.7);
+  --line-dim: rgba(0, 0, 0, 0.4);
+  --fill: rgba(0, 0, 0, 0.7);
+  --fill-solid: #000000;
+  --fill-ink: #ffffff;
+  --thumb: #e6e6e6;
+  color-scheme: light;
 }
 
 html {
@@ -71,6 +90,10 @@ figure {
   height: 124.04px;
 }
 
+html[data-theme="light"] .mark img {
+  filter: invert(1);
+}
+
 .shell {
   display: grid;
   grid-template-columns: repeat(24, var(--col));
@@ -88,16 +111,31 @@ figure {
   min-width: 0;
 }
 
-.cart {
+.mast {
   position: fixed;
-  z-index: 5;
+  z-index: 6;
   top: 45px;
   left: var(--margin);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: var(--measure);
+  pointer-events: none;
+}
+
+.intro .mast {
+  width: calc(5 * var(--col) + 4 * var(--gutter));
+}
+
+.cart {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: baseline;
   gap: 26px;
   width: max-content;
   font-weight: 300;
+  pointer-events: auto;
 }
 
 .cart::before {
@@ -108,7 +146,37 @@ figure {
   bottom: -16px;
   left: 0;
   width: max(268px, var(--measure));
-  background: #000;
+  background: var(--bg);
+}
+
+.theme-switch {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: auto;
+}
+
+.theme-switch button {
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.theme-switch button[data-theme-set="dark"] {
+  background: var(--ink);
+}
+
+html[data-theme="light"] .theme-switch button[data-theme-set="dark"] {
+  background: transparent;
+}
+
+html[data-theme="light"] .theme-switch button[data-theme-set="light"] {
+  background: var(--ink);
 }
 
 .cart:focus-visible,
@@ -161,7 +229,7 @@ figure {
   overflow: hidden;
   width: 100%;
   margin-top: auto;
-  background: #000;
+  background: var(--bg);
 }
 
 .cover img {
@@ -231,6 +299,8 @@ figure {
   overflow: visible;
   aspect-ratio: 478 / 626;
   background: transparent;
+  width: 110%;
+  margin-left: -5%;
 }
 
 .corners {
@@ -245,7 +315,7 @@ figure {
 
 .corners .c path {
   fill: none;
-  stroke: #fff;
+  stroke: var(--ink);
   stroke-width: 0.5;
   stroke-linecap: butt;
   opacity: 0;
@@ -370,7 +440,7 @@ figure {
   left: calc(100% + 6px);
   top: 50%;
   transform: translateY(-50%);
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--ink-dim);
   font-size: 12px;
   font-weight: 300;
   line-height: 1;
@@ -425,7 +495,7 @@ figure {
   bottom: 0;
   left: var(--margin);
   width: calc(var(--measure) + 280px);
-  background: linear-gradient(to right, #000 var(--measure), transparent var(--measure));
+  background: linear-gradient(to right, var(--bg) var(--measure), transparent var(--measure));
   grid-column: 1 / 5;
   grid-row: 1;
   display: flex;
@@ -440,6 +510,16 @@ figure {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-bottom: 48px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.info-scroll::-webkit-scrollbar,
+.more::-webkit-scrollbar,
+.cart-items::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .info-head,
@@ -457,7 +537,7 @@ figure {
   top: 0;
   z-index: 2;
   padding-top: 76px;
-  background: #000;
+  background: var(--bg);
 }
 
 .info-copy {
@@ -651,6 +731,7 @@ figure {
   right: var(--margin);
   width: calc(2 * var(--col) + var(--gutter));
   height: calc(100vh - 45px);
+  scrollbar-width: none;
   margin: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -804,8 +885,8 @@ figure {
     calc(82 * 100vw / var(--frame))
     calc(24 * 100vw / var(--frame))
     calc(75 * 100vw / var(--frame));
-  background: #000;
-  color: #fff;
+  background: var(--bg);
+  color: var(--ink);
   font-size: 12px;
   font-weight: 300;
   line-height: 18px;
@@ -850,7 +931,7 @@ figure {
   height: 0;
   margin: 0 0 -1px;
   border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.4);
+  border-top: 1px solid var(--line-dim);
 }
 
 .cart-columns {
@@ -871,6 +952,7 @@ figure {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .cart-row {
@@ -904,13 +986,13 @@ figure {
   height: 105px;
   margin: 0;
   object-fit: cover;
-  background: #111;
+  background: var(--thumb);
 }
 
 .cart-label {
   display: block;
   margin: 0 0 6px;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--ink-dim);
   line-height: 18px;
 }
 
@@ -928,7 +1010,7 @@ figure {
   height: 15px;
   margin-top: 1px;
   padding: 0;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--ink-dim);
   transition: color 160ms ease;
 }
 
@@ -938,7 +1020,7 @@ figure {
 }
 
 .cart-remove:hover {
-  color: #fff;
+  color: var(--ink);
 }
 
 .cart-qty {
@@ -974,22 +1056,32 @@ figure {
   justify-content: center;
   width: 100%;
   height: calc(46 * 100vw / var(--frame));
-  background: rgba(255, 255, 255, 0.7);
-  color: #000;
+  background: var(--fill);
+  color: var(--fill-ink);
   border-radius: calc(16 * 100vw / var(--frame));
   font-weight: 300;
   transition: background-color 160ms ease;
 }
 
 .cart-checkout:hover:not(:disabled) {
-  background: #fff;
+  background: var(--fill-solid);
 }
 
 .caption-add,
 .add {
-  background: rgba(255, 255, 255, 0.7);
-  color: #000;
+  background: var(--fill);
+  color: var(--fill-ink);
   transition: background-color 160ms ease;
+}
+
+.caption-add svg path,
+.add svg path {
+  fill: currentColor;
+}
+
+.caption-add svg line,
+.caption-add svg circle {
+  stroke: currentColor;
 }
 
 .caption-add {
@@ -998,7 +1090,7 @@ figure {
 
 .add:hover:not(:disabled),
 .caption-add:hover:not(:disabled) {
-  background: #fff;
+  background: var(--fill-solid);
 }
 
 .cart-checkout:disabled {
@@ -1215,7 +1307,7 @@ figure {
   position: fixed;
   z-index: 80;
   inset: 0;
-  background: #000;
+  background: var(--bg);
   opacity: 0;
   pointer-events: auto;
   transition: opacity 450ms ease;
@@ -1230,7 +1322,7 @@ html.enter-from-home::before {
   position: fixed;
   z-index: 80;
   inset: 0;
-  background: #000;
+  background: var(--bg);
   pointer-events: none;
   animation: page-fade-in 450ms ease forwards;
 }
@@ -1276,6 +1368,11 @@ html.enter-from-home::before {
     top: 28px;
   }
 
+  .mast {
+    position: static;
+    width: 100%;
+  }
+
   .cart {
     position: static;
   }
@@ -1319,6 +1416,11 @@ html.enter-from-home::before {
     gap: 28px 16px;
     width: 100%;
     margin-top: 0;
+  }
+
+  .catalog .cover {
+    width: 100%;
+    margin-left: 0;
   }
 
   .info,
@@ -1445,17 +1547,33 @@ html.enter-from-home::before {
     display: none;
   }
 
-  .cart {
+  .mast {
     position: absolute;
     top: calc(59 * var(--u));
     right: calc(25 * var(--u));
     left: auto;
+    width: auto;
+    gap: calc(14 * var(--u));
+    justify-content: flex-end;
+  }
+
+  .cart {
+    position: static;
     gap: 0.35em;
     font-size: calc(12 * var(--u));
     font-weight: 400;
     line-height: calc(20 * var(--u));
     letter-spacing: 0;
     white-space: nowrap;
+  }
+
+  .theme-switch {
+    gap: calc(5 * var(--u));
+  }
+
+  .theme-switch button {
+    width: calc(13 * var(--u));
+    height: calc(13 * var(--u));
   }
 
   .catalog {
@@ -1731,7 +1849,7 @@ html.enter-from-home::before {
     right: 0;
     bottom: 0;
     height: calc(63 * var(--u));
-    background: #000;
+    background: var(--bg);
     box-shadow: 0 calc(4 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.25);
   }
 
