@@ -8,7 +8,7 @@
   {% assign lightbox = "scope" %}
   {% assign hires = "scope" %}
   {% assign hires_images = "SCOPE_Cover_A_2400.png,SCOPE_010_011.png,SCOPE_024_025.png,SCOPE_068_069.png,SCOPE_112_113.png,SCOPE_140_141.png,SCOPE_142_143.png,SCOPE_170_171.png,SCOPE_172_173.png,SCOPE_Cover_B_2400.png" %}
-{% elsif handle == "scope-special-edition" or title_down contains "special edition" %}
+{% elsif handle == "scope-special-edition" or handle contains "onishi" or title_down contains "special edition" or title_down contains "onishi edition" %}
   {% assign lightbox = "scope" %}
   {% assign hires = "scope-special-edition" %}
   {% assign hires_images = "SCOPE_Onishi_Edition_Cover_A_2400.png,SCOPE_010_011.png,SCOPE_024_025.png,SCOPE_068_069.png,SCOPE_112_113.png,SCOPE_140_141.png,SCOPE_142_143.png,SCOPE_170_171.png,SCOPE_172_173.png,SCOPE_Onishi_Edition_Cover_B_2400.png" %}
