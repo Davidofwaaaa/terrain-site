@@ -123,10 +123,6 @@ html[data-theme="light"] .mark img {
   pointer-events: none;
 }
 
-.intro .mast {
-  width: calc(5 * var(--col) + 4 * var(--gutter));
-}
-
 .cart {
   position: relative;
   z-index: 1;
