@@ -154,17 +154,17 @@ html[data-theme="light"] .mark img {
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: calc(1.5 * 100vw / var(--frame));
-  margin-right: calc(4 * 100vw / var(--frame));
+  gap: calc(1.8 * 100vw / var(--frame));
+  margin-right: calc(28 * 100vw / var(--frame));
   pointer-events: auto;
 }
 
 .theme-switch button {
-  width: calc(7 * 100vw / var(--frame));
-  height: calc(7 * 100vw / var(--frame));
+  width: calc(8.4 * 100vw / var(--frame));
+  height: calc(8.4 * 100vw / var(--frame));
   padding: 0;
-  border: calc(0.5 * 100vw / var(--frame)) solid transparent;
-  border-radius: calc(2.545 * 100vw / var(--frame));
+  border: calc(0.6 * 100vw / var(--frame)) solid transparent;
+  border-radius: calc(3.054 * 100vw / var(--frame));
   background: transparent;
 }
 
@@ -1581,15 +1581,15 @@ html.enter-from-home::before {
   }
 
   .theme-switch {
-    gap: calc(1.5 * var(--u));
+    gap: calc(1.8 * var(--u));
     margin-right: 0;
   }
 
   .theme-switch button {
-    width: calc(7 * var(--u));
-    height: calc(7 * var(--u));
-    border-width: calc(0.5 * var(--u));
-    border-radius: calc(2.545 * var(--u));
+    width: calc(8.4 * var(--u));
+    height: calc(8.4 * var(--u));
+    border-width: calc(0.6 * var(--u));
+    border-radius: calc(3.054 * var(--u));
   }
 
   .catalog {
