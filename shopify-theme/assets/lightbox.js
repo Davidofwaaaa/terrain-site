@@ -38,7 +38,7 @@
 
   var goldLogo = document.createElement("img");
   goldLogo.className = "lightbox-logo lightbox-logo--goldzone";
-  goldLogo.src = asset("goldzone-logo.png");
+  goldLogo.src = asset("goldzone-logo.svg");
   goldLogo.alt = "";
   goldLogo.hidden = variant !== "goldzone";
 
